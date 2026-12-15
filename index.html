@@ -1,1437 +1,2381 @@
 <!DOCTYPE html>
-<html lang="vi" class="light">
+<html lang="vi" data-theme="light">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <meta name="theme-color" content="#4f46e5">
-    <meta name="mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-title" content="MasterPlan">
-    <meta name="apple-mobile-web-app-status-bar-style" content="default">
-    <link rel="manifest" href="manifest.webmanifest">
-    <link rel="icon" href="icons/icon-192.png">
-    <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-    <script src="reminder-core.js"></script>
-    <title>Kế Hoạch Chiến Lược 5 Năm - 5-Year Master Planner</title>
-    <!-- Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script>
-        tailwind.config = {
-            darkMode: 'class',
-            theme: {
-                extend: {
-                    colors: {
-                        indigo: {
-                            50: '#eef2ff',
-                            100: '#e0e7ff',
-                            500: '#6366f1',
-                            600: '#4f46e5',
-                            700: '#4338ca',
-                            800: '#3730a3',
-                            900: '#312e81'
-                        }
-                    }
-                }
-            }
-        }
-    </script>
-    <!-- Google Font: Inter -->
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
-    <!-- FontAwesome 6 Icons -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <!-- Chart.js CDN for Analytics Visualization -->
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    <style>
-        body {
-            font-family: 'Inter', sans-serif;
-        }
-        /* Custom scrollbar */
-        ::-webkit-scrollbar {
-            width: 6px;
-            height: 6px;
-        }
-        ::-webkit-scrollbar-track {
-            background: rgba(0, 0, 0, 0.05);
-        }
-        .dark ::-webkit-scrollbar-track {
-            background: rgba(255, 255, 255, 0.05);
-        }
-        ::-webkit-scrollbar-thumb {
-            background: rgba(100, 116, 139, 0.4);
-            border-radius: 9999px;
-        }
-        ::-webkit-scrollbar-thumb:hover {
-            background: rgba(100, 116, 139, 0.6);
-        }
-        .day-box {
-            transition: all 0.15s ease-in-out;
-        }
-        @media (hover: hover) {
-            .day-box:hover { transform: scale(1.15); z-index: 10; }
-        }
-        /* --- Mobile / PWA --- */
-        html { -webkit-tap-highlight-color: transparent; -webkit-text-size-adjust: 100%; }
-        body { padding-bottom: env(safe-area-inset-bottom); overscroll-behavior-y: none; }
-        header { padding-top: env(safe-area-inset-top); }
-        button { touch-action: manipulation; }
-        #viewModeTabs { overflow-x: auto; max-width: 100%; scrollbar-width: none; }
-        #viewModeTabs::-webkit-scrollbar { display: none; }
-        #viewModeTabs button { white-space: nowrap; flex-shrink: 0; }
-        @media (max-width: 640px) {
-            input, select, textarea { font-size: 16px !important; } /* tránh iOS tự zoom khi nhập */
-            #toastNotification { left: 1rem; right: 1rem; bottom: calc(1rem + env(safe-area-inset-bottom)); justify-content: center; }
-        }
-        @media (display-mode: standalone) { footer { padding-bottom: calc(1.25rem + env(safe-area-inset-bottom)); } }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>Xây dựng kế hoạch</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%234f46e5'/%3E%3Cstop offset='100%25' stop-color='%232563eb'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Cpath d='M20 33l8 8 16-18' fill='none' stroke='%23fff' stroke-width='6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<script src="https://unpkg.com/lucide@latest"></script>
+<style>
+  :root, [data-theme="light"] {
+    --bg: #f3f6fb;
+    --surface: #ffffff;
+    --surface-2: #f1f5f9;
+    --surface-glass: rgba(255, 255, 255, 0.86);
+    --border: #e2e8f0;
+    --border-strong: #cbd5e1;
+    --text: #0f172a;
+    --text-2: #334155;
+    --muted: #64748b;
+    --primary: #4f46e5;
+    --primary-2: #2563eb;
+    --primary-soft: rgba(79, 70, 229, 0.1);
+    --emerald: #059669;
+    --emerald-soft: rgba(5, 150, 105, 0.11);
+    --amber: #d97706;
+    --amber-soft: rgba(217, 119, 6, 0.12);
+    --purple: #7c3aed;
+    --purple-soft: rgba(124, 58, 237, 0.11);
+    --danger: #e11d48;
+    --danger-soft: rgba(225, 29, 72, 0.1);
+    --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.05);
+    --shadow: 0 6px 20px rgba(15, 23, 42, 0.06);
+    --shadow-lg: 0 14px 32px rgba(15, 23, 42, 0.14);
+    --dot: #cbd5e1;
+    --chart-grid: #e2e8f0;
+    --chart-text: #334155;
+    --hero-grad: linear-gradient(135deg, #3730a3 0%, #4f46e5 55%, #2563eb 100%);
+    --runway-grad: linear-gradient(135deg, #047857 0%, #059669 60%, #10b981 100%);
+  }
+
+  [data-theme="dark"] {
+    --bg: #090e1a;
+    --surface: #111827;
+    --surface-2: #1b2436;
+    --surface-glass: rgba(17, 24, 39, 0.86);
+    --border: #243047;
+    --border-strong: #334155;
+    --text: #f8fafc;
+    --text-2: #cbd5e1;
+    --muted: #94a3b8;
+    --primary: #6366f1;
+    --primary-2: #3b82f6;
+    --primary-soft: rgba(99, 102, 241, 0.18);
+    --emerald: #10b981;
+    --emerald-soft: rgba(16, 185, 129, 0.16);
+    --amber: #f59e0b;
+    --amber-soft: rgba(245, 158, 11, 0.16);
+    --purple: #a78bfa;
+    --purple-soft: rgba(167, 139, 250, 0.16);
+    --danger: #fb7185;
+    --danger-soft: rgba(251, 113, 133, 0.15);
+    --shadow-sm: 0 2px 6px rgba(0, 0, 0, 0.3);
+    --shadow: 0 8px 24px rgba(0, 0, 0, 0.38);
+    --shadow-lg: 0 16px 36px rgba(0, 0, 0, 0.55);
+    --dot: #2b3852;
+    --chart-grid: #243047;
+    --chart-text: #cbd5e1;
+    --hero-grad: linear-gradient(135deg, #312e81 0%, #4338ca 55%, #1d4ed8 100%);
+    --runway-grad: linear-gradient(135deg, #065f46 0%, #047857 60%, #059669 100%);
+  }
+
+  [data-theme="warm"] {
+    --bg: #f5efe4;
+    --surface: #fffdf9;
+    --surface-2: #f4ecde;
+    --surface-glass: rgba(255, 253, 249, 0.88);
+    --border: #e5dac6;
+    --border-strong: #d3c4a9;
+    --text: #2a2118;
+    --text-2: #4c3e30;
+    --muted: #7c6c5a;
+    --primary: #b45309;
+    --primary-2: #d97706;
+    --primary-soft: rgba(180, 83, 9, 0.12);
+    --emerald: #047857;
+    --emerald-soft: rgba(4, 120, 87, 0.12);
+    --amber: #c2410c;
+    --amber-soft: rgba(194, 65, 12, 0.12);
+    --purple: #7e22ce;
+    --purple-soft: rgba(126, 34, 206, 0.11);
+    --danger: #be123c;
+    --danger-soft: rgba(190, 18, 60, 0.11);
+    --shadow-sm: 0 1px 3px rgba(42, 33, 24, 0.05);
+    --shadow: 0 6px 20px rgba(42, 33, 24, 0.07);
+    --shadow-lg: 0 14px 32px rgba(42, 33, 24, 0.15);
+    --dot: #d6c8b0;
+    --chart-grid: #e5dac6;
+    --chart-text: #4c3e30;
+    --hero-grad: linear-gradient(135deg, #9a3412 0%, #b45309 55%, #d97706 100%);
+    --runway-grad: linear-gradient(135deg, #065f46 0%, #047857 60%, #0d9488 100%);
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  input, textarea, select {
+    -webkit-user-select: text;
+    user-select: text;
+  }
+
+  html, body {
+    overscroll-behavior: none;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100%;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  body {
+    padding-bottom: calc(88px + env(safe-area-inset-bottom));
+    transition: background-color 0.28s ease, color 0.28s ease;
+  }
+
+  /* Lucide Icons global alignment */
+  svg.lucide {
+    width: 16px;
+    height: 16px;
+    stroke-width: 2.1;
+    flex-shrink: 0;
+    vertical-align: middle;
+  }
+  .ic-xs svg.lucide, svg.lucide.ic-xs { width: 13px; height: 13px; }
+  .ic-sm svg.lucide, svg.lucide.ic-sm { width: 15px; height: 15px; }
+  .ic-md svg.lucide, svg.lucide.ic-md { width: 18px; height: 18px; }
+  .ic-lg svg.lucide, svg.lucide.ic-lg { width: 20px; height: 20px; }
+
+  .inline-ic {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  /* Header */
+  header {
+    background: var(--surface-glass);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    padding: calc(10px + env(safe-area-inset-top)) 14px 10px;
+    border-bottom: 1px solid var(--border);
+    position: sticky;
+    top: 0;
+    z-index: 80;
+    transition: background-color 0.28s ease, border-color 0.28s ease;
+  }
+
+  .header-row {
+    max-width: 820px;
+    margin: 0 auto;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    font-size: 14px;
+    font-weight: 800;
+    letter-spacing: 0.2px;
+    color: var(--text);
+  }
+
+  .brand-icon {
+    width: 32px;
+    height: 32px;
+    border-radius: 10px;
+    background: var(--hero-grad);
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    box-shadow: 0 4px 12px rgba(79, 70, 229, 0.28);
+  }
+
+  .header-actions {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+
+  .streak-pill {
+    background: var(--amber-soft);
+    border: 1px solid rgba(217, 119, 6, 0.28);
+    color: var(--amber);
+    padding: 5px 10px;
+    border-radius: 99px;
+    font-size: 11px;
+    font-weight: 800;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .theme-btn {
+    width: 32px;
+    height: 32px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.2s;
+  }
+  .theme-btn:active { transform: scale(0.88) rotate(12deg); }
+
+  /* Bottom Nav */
+  .bottom-nav {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: var(--surface-glass);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border-top: 1px solid var(--border);
+    display: flex;
+    z-index: 900;
+    padding: 6px 6px calc(7px + env(safe-area-inset-bottom));
+    box-shadow: 0 -6px 24px rgba(0, 0, 0, 0.06);
+  }
+
+  .nav-item {
+    flex: 1;
+    background: none;
+    border: none;
+    color: var(--muted);
+    font-size: 10px;
+    font-weight: 600;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    cursor: pointer;
+    padding: 3px 2px;
+    transition: color 0.2s ease;
+  }
+
+  .nav-item .ico-wrap {
+    width: 42px;
+    height: 28px;
+    border-radius: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background-color 0.25s ease, color 0.25s ease, transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+
+  .nav-item:active .ico-wrap { transform: scale(0.9); }
+
+  .nav-item.active {
+    color: var(--primary);
+    font-weight: 700;
+  }
+
+  .nav-item.active .ico-wrap {
+    background: var(--primary-soft);
+    color: var(--primary);
+    transform: translateY(-1px) scale(1.04);
+  }
+
+  /* Main Container & View Transitions */
+  .container {
+    padding: 14px 12px;
+    max-width: 820px;
+    margin: 0 auto;
+  }
+
+  .view {
+    display: none;
+    will-change: opacity, transform;
+  }
+
+  .view.active {
+    display: block;
+    animation: viewEnter 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  }
+
+  @keyframes viewEnter {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* Reusable UI */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 14px;
+    margin-bottom: 12px;
+    box-shadow: var(--shadow);
+    transition: background-color 0.25s ease, border-color 0.25s ease;
+  }
+
+  .card h3 {
+    font-size: 13px;
+    font-weight: 800;
+    margin-bottom: 9px;
+    color: var(--text);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .sec-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin: 14px 0 9px;
+    gap: 8px;
+  }
+
+  .sec-head h2 {
+    font-size: 14px;
+    font-weight: 800;
+    letter-spacing: -0.1px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .btn {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 7px 12px;
+    border-radius: 10px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    transition: transform 0.16s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.2s, box-shadow 0.2s, border-color 0.2s;
+  }
+  .btn:active { transform: scale(0.94); }
+  .btn-primary {
+    background: var(--primary);
+    color: #fff;
+    border-color: transparent;
+    box-shadow: 0 3px 10px rgba(79, 70, 229, 0.25);
+  }
+  .btn-emerald {
+    background: var(--emerald);
+    color: #fff;
+    border-color: transparent;
+    box-shadow: 0 3px 10px rgba(5, 150, 105, 0.25);
+  }
+  .btn-danger { color: var(--danger); }
+  .btn-sm { padding: 5px 9px; font-size: 11px; border-radius: 8px; }
+
+  .p-track {
+    height: 8px;
+    background: var(--surface-2);
+    border-radius: 99px;
+    overflow: hidden;
+  }
+
+  .p-fill {
+    height: 100%;
+    border-radius: 99px;
+    transition: width 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  /* Segmented Control */
+  .seg-wrap {
+    display: flex;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 4px;
+    margin-bottom: 13px;
+    gap: 4px;
+  }
+
+  .seg-btn {
+    flex: 1;
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    padding: 8px 6px;
+    border-radius: 9px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    transition: background-color 0.22s ease, color 0.22s ease, box-shadow 0.22s ease, transform 0.15s;
+  }
+  .seg-btn:active { transform: scale(0.97); }
+  .seg-btn.active {
+    background: var(--surface);
+    color: var(--primary);
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
+  }
+
+  /* Today Hero Banner */
+  .hero-banner {
+    background: var(--hero-grad);
+    color: #fff;
+    border-radius: 18px;
+    padding: 16px;
+    margin-bottom: 14px;
+    box-shadow: 0 10px 26px rgba(79, 70, 229, 0.26);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero-banner::after {
+    content: "";
+    position: absolute;
+    width: 170px;
+    height: 170px;
+    right: -45px;
+    top: -55px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(255, 255, 255, 0.18) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  .hero-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 11px;
+    opacity: 0.9;
+    font-weight: 600;
+    margin-bottom: 8px;
+  }
+
+  .hero-main {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+
+  .hero-pct {
+    font-size: 30px;
+    font-weight: 900;
+    line-height: 1;
+    letter-spacing: -0.5px;
+  }
+
+  .hero-sub {
+    font-size: 12px;
+    opacity: 0.92;
+    margin-top: 4px;
+  }
+
+  .runway-chip {
+    background: rgba(255, 255, 255, 0.16);
+    backdrop-filter: blur(8px);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    padding: 7px 11px;
+    border-radius: 12px;
+    text-align: right;
+    font-size: 11px;
+    cursor: pointer;
+    transition: transform 0.18s ease, background-color 0.2s;
+  }
+  .runway-chip:active { transform: scale(0.95); background: rgba(255, 255, 255, 0.24); }
+  .runway-chip strong { display: block; font-size: 14px; font-weight: 800; margin-top: 1px; }
+
+  /* Time-slot Task Groups */
+  .slot-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin: 13px 2px 7px;
+  }
+
+  .slot-label {
+    font-size: 11px;
+    font-weight: 800;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .slot-badge {
+    font-size: 10px;
+    font-weight: 800;
+    padding: 2px 7px;
+    border-radius: 99px;
+    background: var(--surface-2);
+    color: var(--muted);
+    border: 1px solid var(--border);
+  }
+  .slot-badge.all-done {
+    background: var(--emerald-soft);
+    color: var(--emerald);
+    border-color: rgba(5, 150, 105, 0.3);
+  }
+
+  .task-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 11px 12px;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    margin-bottom: 8px;
+    cursor: pointer;
+    background: var(--surface);
+    box-shadow: var(--shadow-sm);
+    transition: transform 0.16s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.22s ease, border-color 0.22s ease;
+  }
+  .task-row:active { transform: scale(0.985); }
+
+  .task-row.checked {
+    background: var(--emerald-soft);
+    border-color: rgba(5, 150, 105, 0.35);
+  }
+
+  .task-left { display: flex; align-items: center; gap: 11px; flex: 1; min-width: 0; }
+
+  .chk-box {
+    width: 24px;
+    height: 24px;
+    border-radius: 8px;
+    border: 2px solid var(--border-strong);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    flex-shrink: 0;
+    background: var(--surface-2);
+    transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+
+  .task-row.checked .chk-box {
+    background: var(--emerald);
+    border-color: var(--emerald);
+    animation: chkPop 0.32s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+
+  @keyframes chkPop {
+    0% { transform: scale(0.75); }
+    55% { transform: scale(1.18); }
+    100% { transform: scale(1); }
+  }
+
+  .task-name { font-size: 13px; font-weight: 700; line-height: 1.35; color: var(--text); transition: color 0.2s; }
+  .task-row.checked .task-name { text-decoration: line-through; color: var(--muted); }
+  .task-meta {
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 2px;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .task-acts { display: flex; gap: 5px; margin-left: 8px; }
+
+  .ico-btn {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    color: var(--muted);
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: transform 0.15s, background-color 0.2s, color 0.2s;
+  }
+  .ico-btn:active { transform: scale(0.88); }
+
+  /* Quick Reflection Journal */
+  .mood-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 9px; }
+  .mood-pill {
+    padding: 7px 4px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text-2);
+    font-size: 11px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+  .mood-pill:active { transform: scale(0.95); }
+  .mood-pill.active {
+    background: var(--primary-soft);
+    border-color: var(--primary);
+    color: var(--primary);
+    font-weight: 800;
+  }
+
+  .journal-entry {
+    background: var(--surface-2);
+    border-left: 3px solid var(--primary);
+    border-radius: 10px;
+    padding: 9px 11px;
+    margin-top: 8px;
+    font-size: 12px;
+    line-height: 1.45;
+  }
+
+  /* Compact Goal Tree */
+  .vision-card {
+    background: var(--primary-soft);
+    border: 1px solid rgba(79, 70, 229, 0.22);
+    border-radius: 16px;
+    padding: 14px;
+    margin-bottom: 12px;
+  }
+
+  .y-item {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 13px;
+    margin-bottom: 10px;
+    box-shadow: var(--shadow-sm);
+  }
+
+  .y-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .tag { font-size: 10px; font-weight: 800; padding: 3px 8px; border-radius: 6px; white-space: nowrap; }
+  .t-yr { background: var(--purple-soft); color: var(--purple); }
+  .t-fin { background: var(--emerald-soft); color: var(--emerald); }
+  .t-mind { background: var(--amber-soft); color: var(--amber); }
+  .t-free { background: var(--primary-soft); color: var(--primary); }
+
+  .m-list { margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--border); display: flex; flex-direction: column; gap: 7px; }
+  .m-row { background: var(--surface-2); border-left: 3px solid var(--primary); border-radius: 10px; padding: 9px 11px; font-size: 12px; }
+  .m-row-top { display: flex; justify-content: space-between; align-items: center; font-weight: 700; gap: 6px; }
+  .d-tags { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; }
+  .d-chip {
+    font-size: 10px;
+    background: var(--emerald-soft);
+    color: var(--emerald);
+    padding: 3px 7px;
+    border-radius: 6px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+  }
+
+  /* Unified Calendar */
+  .cal-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 11px; }
+  .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
+  .cal-dow { text-align: center; font-size: 10px; color: var(--muted); font-weight: 800; padding-bottom: 4px; }
+  .cal-cell {
+    aspect-ratio: 1;
+    border-radius: 10px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    position: relative;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text);
+    transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1), border-color 0.18s;
+  }
+  .cal-cell:active { transform: scale(0.9); }
+  .cal-cell.today-mark { box-shadow: inset 0 0 0 2px var(--amber); }
+  .cal-cell.selected { border: 2px solid var(--primary); transform: scale(1.06); z-index: 2; }
+  .cal-cell.lv1 { background: rgba(16, 185, 129, 0.22); border-color: rgba(16, 185, 129, 0.4); }
+  .cal-cell.lv2 { background: rgba(16, 185, 129, 0.56); border-color: rgba(16, 185, 129, 0.75); color: #fff; }
+  .cal-cell.lv3 { background: var(--emerald); color: #fff; border-color: var(--emerald); }
+  .cal-cell.empty { background: transparent; border: none; cursor: default; pointer-events: none; }
+  .cal-dot { width: 4px; height: 4px; border-radius: 50%; background: var(--amber); position: absolute; bottom: 3px; }
+  .cal-legend { display: flex; justify-content: flex-end; align-items: center; gap: 6px; margin-top: 10px; font-size: 10px; color: var(--muted); }
+  .leg-sq { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
+
+  /* WHITEBOARD */
+  .wb-toolbar {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    align-items: center;
+    background: var(--surface);
+    padding: 8px 9px;
+    border-radius: 14px;
+    border: 1px solid var(--border);
+    margin-bottom: 9px;
+    box-shadow: var(--shadow-sm);
+  }
+
+  .color-dot-btn {
+    width: 28px;
+    height: 28px;
+    border-radius: 9px;
+    border: 2px solid rgba(15, 23, 42, 0.14);
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: #0f172a;
+    transition: transform 0.16s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  .color-dot-btn:active { transform: scale(0.88); }
+
+  .wb-stage {
+    width: 100%;
+    height: calc(100vh - 220px);
+    min-height: 450px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    background: var(--surface-2);
+    position: relative;
+    touch-action: none;
+    cursor: grab;
+    box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.04);
+  }
+  .wb-stage.panning { cursor: grabbing; }
+
+  .wb-world {
+    width: 1800px;
+    height: 1300px;
+    position: absolute;
+    top: 0;
+    left: 0;
+    transform-origin: 0 0;
+    will-change: transform;
+    background-color: var(--surface);
+    background-image: radial-gradient(var(--dot) 1.5px, transparent 1.5px);
+    background-size: 26px 26px;
+  }
+  .wb-world.smooth {
+    transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .wb-svg {
+    position: absolute;
+    inset: 0;
+    width: 1800px;
+    height: 1300px;
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  .wb-floating-hint {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    right: 10px;
+    z-index: 50;
+    background: var(--primary);
+    color: #fff;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 8px 12px;
+    border-radius: 11px;
+    box-shadow: var(--shadow-lg);
+    display: none;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    animation: viewEnter 0.2s ease;
+  }
+  .wb-floating-hint.show { display: flex; }
+
+  .wb-zoom-pill {
+    position: absolute;
+    bottom: 12px;
+    right: 12px;
+    z-index: 50;
+    display: flex;
+    align-items: center;
+    gap: 3px;
+    background: var(--surface-glass);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid var(--border);
+    padding: 4px;
+    border-radius: 12px;
+    box-shadow: var(--shadow);
+  }
+  .wb-zoom-btn {
+    width: 30px;
+    height: 30px;
+    border: none;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--text);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .wb-zoom-btn:active { background: var(--surface-2); transform: scale(0.92); }
+
+  /* Sticky Notes & Image Cards */
+  .wb-note, .wb-img {
+    position: absolute;
+    width: 240px;
+    border-radius: 14px;
+    box-shadow: 0 8px 20px rgba(15, 23, 42, 0.12);
+    border: 2px solid rgba(15, 23, 42, 0.08);
+    z-index: 2;
+    transition: box-shadow 0.2s ease, transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1), border-color 0.2s ease;
+    overflow: hidden;
+  }
+
+  .wb-note.dragging, .wb-img.dragging {
+    box-shadow: 0 18px 38px rgba(15, 23, 42, 0.26);
+    transform: scale(1.03);
+    border-color: var(--primary);
+    cursor: grabbing;
+  }
+
+  .wb-note.connect-src, .wb-img.connect-src {
+    border-color: var(--primary) !important;
+    box-shadow: 0 0 0 5px rgba(79, 70, 229, 0.28);
+  }
+
+  .wb-handle {
+    height: 34px;
+    padding: 0 8px 0 10px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: rgba(15, 23, 42, 0.06);
+    border-bottom: 1px solid rgba(15, 23, 42, 0.07);
+    cursor: grab;
+    touch-action: none;
+  }
+  .wb-handle:active { cursor: grabbing; }
+
+  .wb-grip {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 11px;
+    font-weight: 700;
+    color: rgba(15, 23, 42, 0.58);
+    pointer-events: none;
+  }
+
+  .wb-handle-acts {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .wb-mini-btn {
+    width: 24px;
+    height: 24px;
+    border-radius: 6px;
+    border: none;
+    background: rgba(15, 23, 42, 0.1);
+    color: #0f172a;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .wb-mini-btn.del { background: rgba(225, 29, 72, 0.15); color: #be123c; }
+
+  .wb-note-content {
+    padding: 9px 11px 11px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .wb-title {
+    background: transparent;
+    border: none;
+    font-weight: 800;
+    font-size: 13.5px;
+    color: #0f172a;
+    width: 100%;
+    outline: none;
+  }
+
+  .wb-body {
+    background: transparent;
+    border: none;
+    resize: none;
+    width: 100%;
+    min-height: 76px;
+    font-size: 12.5px;
+    line-height: 1.5;
+    color: #1e293b;
+    outline: none;
+    overflow: hidden;
+  }
+
+  .wb-img {
+    background: var(--surface);
+    border-color: var(--border-strong);
+  }
+  .wb-img .wb-handle {
+    background: var(--surface-2);
+    border-bottom-color: var(--border);
+  }
+  .wb-img .wb-grip { color: var(--muted); }
+  .wb-img img { width: 100%; display: block; pointer-events: none; max-height: 210px; object-fit: cover; }
+  .wb-cap {
+    width: 100%;
+    background: var(--surface);
+    color: var(--text);
+    border: none;
+    border-top: 1px solid var(--border);
+    padding: 8px 10px;
+    font-size: 12px;
+    font-weight: 700;
+    outline: none;
+  }
+
+  /* Charts & Runway */
+  .runway-card {
+    background: var(--runway-grad);
+    color: #fff;
+    border-radius: 18px;
+    padding: 16px;
+    margin-bottom: 12px;
+    box-shadow: 0 10px 24px rgba(5, 150, 105, 0.24);
+  }
+  .runway-big { font-size: 27px; font-weight: 900; margin: 5px 0 3px; letter-spacing: -0.4px; }
+  .fin-kpi { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
+  .kpi-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 11px 6px;
+    text-align: center;
+    box-shadow: var(--shadow-sm);
+  }
+  .kpi-box span { font-size: 10px; font-weight: 700; color: var(--muted); display: block; margin-bottom: 3px; }
+  .kpi-box strong { font-size: 15px; font-weight: 900; }
+
+  .chart-grid { display: grid; grid-template-columns: 1fr; gap: 11px; margin-bottom: 11px; }
+  @media(min-width: 680px) { .chart-grid { grid-template-columns: 1fr 1fr; } }
+  canvas.c-box { width: 100%; height: 210px; display: block; }
+
+  .ledger-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    padding: 9px 11px;
+    border-radius: 11px;
+    margin-bottom: 7px;
+    font-size: 12px;
+  }
+
+  /* Forms & Modal */
+  .field { margin-bottom: 10px; }
+  .field label { display: block; font-size: 11px; color: var(--muted); margin-bottom: 4px; font-weight: 700; }
+  .field input, .field select, .field textarea {
+    width: 100%;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 9px 11px;
+    border-radius: 10px;
+    font-size: 13px;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+  .field input:focus, .field textarea:focus, .field select:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px var(--primary-soft);
+  }
+
+  .modal {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.55);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    z-index: 1000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.22s ease;
+  }
+  .modal.open {
+    opacity: 1;
+    pointer-events: auto;
+  }
+  .modal-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 18px;
+    width: 100%;
+    max-width: 400px;
+    box-shadow: var(--shadow-lg);
+    transform: scale(0.92) translateY(12px);
+    transition: transform 0.26s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  .modal.open .modal-box {
+    transform: scale(1) translateY(0);
+  }
+
+  /* Toast Notification */
+  .toast {
+    position: fixed;
+    bottom: calc(84px + env(safe-area-inset-bottom));
+    left: 50%;
+    transform: translateX(-50%) translateY(16px) scale(0.95);
+    background: #0f172a;
+    color: #fff;
+    padding: 9px 18px;
+    border-radius: 99px;
+    font-size: 12px;
+    font-weight: 700;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.24s ease, transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
+    z-index: 1200;
+    white-space: nowrap;
+    box-shadow: 0 10px 26px rgba(0, 0, 0, 0.28);
+  }
+  [data-theme="dark"] .toast { background: #f8fafc; color: #0f172a; }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0) scale(1); }
+</style>
 </head>
-<body class="bg-slate-50 dark:bg-slate-900 text-slate-800 dark:text-slate-100 min-h-screen flex flex-col transition-colors duration-200">
+<body>
 
-    <header class="bg-white/90 dark:bg-slate-800/90 backdrop-blur-md sticky top-0 z-40 border-b border-slate-200 dark:border-slate-700 shadow-sm">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
-            <div class="flex items-center space-x-3">
-                <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-indigo-600 to-violet-500 flex items-center justify-center text-white shadow-md shadow-indigo-500/20">
-                    <i class="fa-solid fa-mountain text-lg"></i>
-                </div>
-                <div>
-                    <h1 class="text-lg font-bold tracking-tight leading-tight">MasterPlan 5Y</h1>
-                    <p class="hidden sm:block text-xs text-slate-500 dark:text-slate-400">Chiến lược 5 năm & Theo dõi từng ngày</p>
-                </div>
-            </div>
+<header>
+  <div class="header-row">
+    <div class="brand">
+      <div class="brand-icon">
+        <i data-lucide="compass" class="ic-md"></i>
+      </div>
+      <span>XÂY DỰNG KẾ HOẠCH</span>
+    </div>
+    <div class="header-actions">
+      <div class="streak-pill" id="header-streak"><i data-lucide="flame" class="ic-xs"></i><span>0 ngày</span></div>
+      <button type="button" class="theme-btn" id="theme-toggle" onclick="cycleTheme()" title="Đổi giao diện Sáng/Vàng ấm/Tối">
+        <i data-lucide="sun" class="ic-sm"></i>
+      </button>
+    </div>
+  </div>
+</header>
 
-            <!-- Action buttons -->
-            <div class="flex items-center space-x-2 sm:space-x-3">
-                <!-- Export / Import buttons -->
-                <button onclick="exportData()" class="p-2 sm:px-3 sm:py-2 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-700 text-xs font-medium text-slate-600 dark:text-slate-300 flex items-center space-x-1.5 transition-all" title="Sao lưu dữ liệu ra file JSON">
-                    <i class="fa-solid fa-download"></i>
-                    <span class="hidden md:inline">Sao lưu</span>
-                </button>
-                <button onclick="document.getElementById('importFileInput').click()" class="p-2 sm:px-3 sm:py-2 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-700 text-xs font-medium text-slate-600 dark:text-slate-300 flex items-center space-x-1.5 transition-all" title="Nhập dữ liệu từ file JSON">
-                    <i class="fa-solid fa-upload"></i>
-                    <span class="hidden md:inline">Phục hồi</span>
-                </button>
-                <input type="file" id="importFileInput" class="hidden" accept=".json" onchange="importData(event)">
-
-                <!-- Install + Reminder -->
-                <button id="installBtn" onclick="installApp()" class="hidden p-2 sm:px-3 sm:py-2 rounded-xl border border-indigo-200 dark:border-indigo-800 text-indigo-600 dark:text-indigo-300 hover:bg-indigo-50 dark:hover:bg-indigo-950/40 text-xs font-semibold items-center space-x-1.5 transition-all" title="Cài ứng dụng lên màn hình chính">
-                    <i class="fa-solid fa-mobile-screen-button"></i><span class="hidden sm:inline">Cài app</span>
-                </button>
-                <button onclick="openReminderModal()" id="bellBtn" class="relative p-2.5 rounded-xl bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-600 transition-all" title="Cài đặt nhắc nhở">
-                    <i class="fa-solid fa-bell"></i>
-                    <span id="bellDot" class="hidden absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-emerald-500"></span>
-                </button>
-
-                <!-- Theme Toggle -->
-                <button id="themeToggleBtn" class="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-600 transition-all focus:outline-none" title="Chuyển chế độ Sáng / Tối">
-                    <i class="fa-solid fa-moon dark:hidden"></i>
-                    <i class="fa-solid fa-sun hidden dark:inline text-amber-400"></i>
-                </button>
-
-                <!-- Add Plan Button -->
-                <button onclick="openPlanModal()" class="bg-indigo-600 hover:bg-indigo-700 active:scale-95 text-white px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold shadow-md shadow-indigo-500/25 flex items-center space-x-2 transition-all">
-                    <i class="fa-solid fa-plus"></i>
-                    <span class="hidden sm:inline">Tạo Kế Hoạch Mới</span>
-                </button>
-            </div>
+<div class="container">
+  <!-- TAB 1: HÔM NAY -->
+  <div id="view-today" class="view active">
+    <div class="hero-banner">
+      <div class="hero-top">
+        <span id="today-date-str">Hôm nay</span>
+        <span id="today-vision-mini">Lộ trình 5 năm</span>
+      </div>
+      <div class="hero-main">
+        <div>
+          <div class="hero-pct" id="today-pct">0%</div>
+          <div class="hero-sub" id="today-done-count">0/0 việc hôm nay</div>
         </div>
-    </header>
-
-    <main class="flex-grow max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 w-full space-y-6">
-
-        <!-- Top Statistical Cards -->
-        <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
-            <div class="bg-white dark:bg-slate-800 p-4 rounded-2xl border border-slate-200 dark:border-slate-700/80 shadow-xs flex items-center space-x-3.5">
-                <div class="w-11 h-11 rounded-xl bg-indigo-50 dark:bg-indigo-950/40 text-indigo-600 dark:text-indigo-400 flex items-center justify-center shrink-0">
-                    <i class="fa-solid fa-cubes text-xl"></i>
-                </div>
-                <div>
-                    <span class="text-[11px] font-semibold tracking-wider uppercase text-slate-400">Tổng Kế Hoạch</span>
-                    <h3 id="statTotalPlans" class="text-xl font-bold">0</h3>
-                </div>
-            </div>
-
-            <div class="bg-white dark:bg-slate-800 p-4 rounded-2xl border border-slate-200 dark:border-slate-700/80 shadow-xs flex items-center space-x-3.5">
-                <div class="w-11 h-11 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
-                    <i class="fa-solid fa-calendar-check text-xl"></i>
-                </div>
-                <div>
-                    <span class="text-[11px] font-semibold tracking-wider uppercase text-slate-400">Hôm Nay Check-in</span>
-                    <h3 id="statTodayCheckRatio" class="text-xl font-bold">0 / 0</h3>
-                </div>
-            </div>
-
-            <div class="bg-white dark:bg-slate-800 p-4 rounded-2xl border border-slate-200 dark:border-slate-700/80 shadow-xs flex items-center space-x-3.5">
-                <div class="w-11 h-11 rounded-xl bg-amber-50 dark:bg-amber-950/40 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0">
-                    <i class="fa-solid fa-chart-line text-xl"></i>
-                </div>
-                <div>
-                    <span class="text-[11px] font-semibold tracking-wider uppercase text-slate-400">Tiến Độ Tích Lũy</span>
-                    <h3 id="statTotalDaysRatio" class="text-xl font-bold">0%</h3>
-                </div>
-            </div>
-
-            <div class="bg-white dark:bg-slate-800 p-4 rounded-2xl border border-slate-200 dark:border-slate-700/80 shadow-xs flex items-center space-x-3.5">
-                <div class="w-11 h-11 rounded-xl bg-rose-50 dark:bg-rose-950/40 text-rose-600 dark:text-rose-400 flex items-center justify-center shrink-0">
-                    <i class="fa-solid fa-fire-flame-curved text-xl"></i>
-                </div>
-                <div>
-                    <span class="text-[11px] font-semibold tracking-wider uppercase text-slate-400">Streak Liên Tục</span>
-                    <h3 id="statStreakDays" class="text-xl font-bold">0 ngày</h3>
-                </div>
-            </div>
+        <div class="runway-chip" onclick="goTab('analytics', document.querySelectorAll('.nav-item')[3])">
+          <span>Đường băng tự do</span>
+          <strong id="hero-runway">0.0 tháng</strong>
         </div>
-
-        <div class="bg-white dark:bg-slate-800 p-1.5 rounded-2xl border border-slate-200 dark:border-slate-700/80 shadow-xs flex flex-wrap items-center justify-between gap-2">
-            <div class="flex items-center space-x-1" id="viewModeTabs">
-                <button onclick="switchView('list')" id="tabBtn-list" class="px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center space-x-2 bg-indigo-600 text-white shadow-xs">
-                    <i class="fa-solid fa-list-check"></i>
-                    <span>Danh Sách & Check-in</span>
-                </button>
-                <button onclick="switchView('gantt')" id="tabBtn-gantt" class="px-4 py-2 rounded-xl text-xs font-semibold transition-all flex items-center space-x-2 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700/60">
-                    <i class="fa-solid fa-chart-gantt"></i>
-                    <span>Gantt<span class="hidden sm:inline"> (Dòng Thời Gian)</span></span>
-                </button>
-                <button onclick="switchView('analytics')" id="tabBtn-analytics" class="px-4 py-2 rounded-xl text-xs font-semibold transition-all flex items-center space-x-2 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700/60">
-                    <i class="fa-solid fa-chart-pie"></i>
-                    <span>Thống Kê<span class="hidden sm:inline"> & Phân Tích</span></span>
-                </button>
-            </div>
-            <div class="px-3 py-1 text-[11px] font-semibold text-slate-400">
-                Tầm nhìn chiến lược 5 năm
-            </div>
-        </div>
-
-        <!-- VIEW CONTAINER 1: LIST & DAILY HABIT GRID -->
-        <div id="view-list" class="space-y-6">
-            <div class="bg-gradient-to-r from-indigo-700 via-indigo-600 to-violet-600 rounded-3xl p-5 sm:p-6 text-white shadow-lg shadow-indigo-600/15">
-                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-indigo-500/40 pb-4 mb-4">
-                    <div>
-                        <div class="flex items-center space-x-2">
-                            <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold tracking-wider uppercase bg-white/20 text-white backdrop-blur-sm">Check-in Hàng Ngày</span>
-                            <span id="currentDateDisplay" class="text-xs font-medium text-indigo-100"></span>
-                        </div>
-                        <h2 class="text-xl sm:text-2xl font-black mt-1">Mục Tiêu Cần Thực Thi Hôm Nay</h2>
-                    </div>
-                    <div class="text-xs text-indigo-100">
-                        Tích vào ô để đánh dấu hoàn thành nhiệm vụ ngày hôm nay.
-                    </div>
-                </div>
-
-                <!-- Dynamic List for Today's tasks -->
-                <div id="todayTasksList" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-                    <!-- Dynamically populated -->
-                </div>
-            </div>
-
-            <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 pt-2">
-                <!-- Domain Filters -->
-                <div class="flex flex-wrap items-center gap-1.5" id="domainFilterGroup">
-                    <button onclick="setDomainFilter('all')" data-filter="all" class="filter-chip px-3 py-1.5 rounded-xl text-xs font-semibold bg-indigo-600 text-white transition-all">
-                        Tất cả lĩnh vực
-                    </button>
-                    <button onclick="setDomainFilter('career')" data-filter="career" class="filter-chip px-3 py-1.5 rounded-xl text-xs font-semibold bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:bg-slate-100 transition-all">
-                        💼 Sự nghiệp & Học vấn
-                    </button>
-                    <button onclick="setDomainFilter('finance')" data-filter="finance" class="filter-chip px-3 py-1.5 rounded-xl text-xs font-semibold bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:bg-slate-100 transition-all">
-                        💰 Tài chính & Đầu tư
-                    </button>
-                    <button onclick="setDomainFilter('health')" data-filter="health" class="filter-chip px-3 py-1.5 rounded-xl text-xs font-semibold bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:bg-slate-100 transition-all">
-                        🏃 Sức khỏe & Thể chất
-                    </button>
-                    <button onclick="setDomainFilter('personal')" data-filter="personal" class="filter-chip px-3 py-1.5 rounded-xl text-xs font-semibold bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:bg-slate-100 transition-all">
-                        🌱 Phát triển bản thân
-                    </button>
-                </div>
-
-                <!-- Search input -->
-                <div class="relative w-full md:w-64">
-                    <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
-                    <input type="text" id="searchInput" oninput="handleSearch(this.value)" placeholder="Tìm kiếm kế hoạch..." class="w-full pl-9 pr-4 py-2 text-xs rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500">
-                </div>
-            </div>
-
-            <div id="plansContainer" class="space-y-4">
-                <!-- Plans will be rendered here dynamically -->
-            </div>
-        </div>
-
-        <div id="view-gantt" class="hidden space-y-4">
-            <div class="bg-white dark:bg-slate-800 rounded-3xl p-6 border border-slate-200 dark:border-slate-700/80 shadow-xs">
-                <div class="flex flex-col sm:flex-row sm:items-center justify-between pb-4 border-b border-slate-100 dark:border-slate-700/70 gap-3">
-                    <div>
-                        <h2 class="text-lg font-bold text-slate-900 dark:text-slate-100 flex items-center space-x-2">
-                            <i class="fa-solid fa-chart-gantt text-indigo-600 dark:text-indigo-400"></i>
-                            <span>Sơ Đồ Dòng Thời Gian Chiến Lược (Gantt Timeline)</span>
-                        </h2>
-                        <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Biểu diễn phân bố thời gian bắt đầu, kết thúc và tỷ lệ hoàn thành trên trục thời gian đa năm.</p>
-                    </div>
-                    <div class="flex items-center space-x-3 text-xs">
-                        <span class="flex items-center space-x-1.5"><span class="w-3 h-3 rounded-md bg-indigo-500 inline-block"></span><span class="text-slate-500">Sự nghiệp</span></span>
-                        <span class="flex items-center space-x-1.5"><span class="w-3 h-3 rounded-md bg-emerald-500 inline-block"></span><span class="text-slate-500">Tài chính</span></span>
-                        <span class="flex items-center space-x-1.5"><span class="w-3 h-3 rounded-md bg-rose-500 inline-block"></span><span class="text-slate-500">Sức khỏe</span></span>
-                        <span class="flex items-center space-x-1.5"><span class="w-3 h-3 rounded-md bg-amber-500 inline-block"></span><span class="text-slate-500">Bản thân</span></span>
-                    </div>
-                </div>
-
-                <!-- Gantt Chart Container -->
-                <div class="mt-6 overflow-x-auto pb-4">
-                    <div id="ganttTimelineWrapper" class="min-w-[760px] space-y-3">
-                        <!-- Dynamic Gantt bars populated by JS -->
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <div id="view-analytics" class="hidden space-y-5">
-            <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
-                <!-- Chart 1: Domain Distribution -->
-                <div class="bg-white dark:bg-slate-800 rounded-3xl p-6 border border-slate-200 dark:border-slate-700/80 shadow-xs">
-                    <h3 class="text-sm font-bold text-slate-900 dark:text-slate-100 flex items-center space-x-2 mb-4">
-                        <i class="fa-solid fa-chart-pie text-indigo-500"></i>
-                        <span>Phân Bổ Kế Hoạch Theo Lĩnh Vực</span>
-                    </h3>
-                    <div class="h-64 flex items-center justify-center">
-                        <canvas id="chartDomainDistribution"></canvas>
-                    </div>
-                </div>
-
-                <!-- Chart 2: Completion Rates Per Plan -->
-                <div class="bg-white dark:bg-slate-800 rounded-3xl p-6 border border-slate-200 dark:border-slate-700/80 shadow-xs">
-                    <h3 class="text-sm font-bold text-slate-900 dark:text-slate-100 flex items-center space-x-2 mb-4">
-                        <i class="fa-solid fa-chart-simple text-emerald-500"></i>
-                        <span>Tiến Độ Thực Thi Từng Kế Hoạch (%)</span>
-                    </h3>
-                    <div class="h-64 flex items-center justify-center">
-                        <canvas id="chartPlanProgress"></canvas>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Health & Balance Matrix -->
-            <div class="bg-white dark:bg-slate-800 rounded-3xl p-6 border border-slate-200 dark:border-slate-700/80 shadow-xs">
-                <h3 class="text-sm font-bold text-slate-900 dark:text-slate-100 mb-4 flex items-center space-x-2">
-                    <i class="fa-solid fa-scale-balanced text-amber-500"></i>
-                    <span>Đánh Giá Mức Độ Cân Bằng Chiến Lược 5 Năm</span>
-                </h3>
-                <div id="balanceInsights" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                    <!-- Populated dynamically -->
-                </div>
-            </div>
-        </div>
-
-        <!-- Empty state placeholder -->
-        <div id="emptyState" class="hidden flex flex-col items-center justify-center p-12 bg-white dark:bg-slate-800 rounded-3xl border border-dashed border-slate-300 dark:border-slate-700 text-center">
-            <div class="w-14 h-14 bg-indigo-50 dark:bg-indigo-950/40 text-indigo-600 dark:text-indigo-400 rounded-2xl flex items-center justify-center text-xl mb-3">
-                <i class="fa-solid fa-compass-drafting"></i>
-            </div>
-            <h3 class="text-base font-bold text-slate-900 dark:text-slate-100">Chưa tìm thấy kế hoạch phù hợp</h3>
-            <p class="text-xs text-slate-500 dark:text-slate-400 max-w-sm mt-1 mb-4">Hãy tạo mới kế hoạch hoặc thay đổi bộ lọc tìm kiếm của bạn.</p>
-            <button onclick="openPlanModal()" class="px-4 py-2 bg-indigo-600 text-white text-xs font-semibold rounded-xl hover:bg-indigo-700 transition-all">
-                Thêm Kế Hoạch Mới
-            </button>
-        </div>
-    </main>
-
-    <div id="planModal" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-sm hidden p-4 overflow-y-auto">
-        <div class="bg-white dark:bg-slate-800 rounded-3xl max-w-xl w-full p-6 shadow-2xl border border-slate-200 dark:border-slate-700 my-8">
-            <div class="flex justify-between items-center pb-4 mb-4 border-b border-slate-100 dark:border-slate-700">
-                <h3 id="planModalTitle" class="text-base font-bold">Thêm Kế Hoạch Mới</h3>
-                <button onclick="closePlanModal()" class="p-1.5 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 rounded-lg">
-                    <i class="fa-solid fa-xmark text-base"></i>
-                </button>
-            </div>
-
-            <form id="planForm" onsubmit="handlePlanSubmit(event)" class="space-y-4 text-xs">
-                <input type="hidden" id="planId">
-
-                <!-- Domain selector -->
-                <div>
-                    <label class="block font-semibold mb-1 text-slate-700 dark:text-slate-300">Lĩnh vực Chiến lược *</label>
-                    <select id="planDomain" class="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500">
-                        <option value="career">💼 Sự nghiệp & Học vấn</option>
-                        <option value="finance">💰 Tài chính & Đầu tư</option>
-                        <option value="health">🏃 Sức khỏe & Thể chất</option>
-                        <option value="personal">🌱 Phát triển bản thân & Thói quen</option>
-                    </select>
-                </div>
-
-                <!-- Plan Name -->
-                <div>
-                    <label class="block font-semibold mb-1 text-slate-700 dark:text-slate-300">Tên Kế Hoạch / Dự Án *</label>
-                    <input type="text" id="planTitle" required placeholder="Ví dụ: Đạt chứng chỉ AWS Solutions Architect & IELTS 7.5..." class="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500">
-                </div>
-
-                <!-- Goal Description -->
-                <div>
-                    <label class="block font-semibold mb-1 text-slate-700 dark:text-slate-300">Mục tiêu cụ thể (Target / Milestone)</label>
-                    <textarea id="planGoal" rows="2" placeholder="Ví dụ: Học 45 phút mỗi sáng, hoàn thành 2 bài test mỗi tuần..." class="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
-                </div>
-
-                <!-- Date Range Selection -->
-                <div class="grid grid-cols-2 gap-3">
-                    <div>
-                        <label class="block font-semibold mb-1 text-slate-700 dark:text-slate-300">Ngày Bắt Đầu *</label>
-                        <input type="date" id="planStartDate" required class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500">
-                    </div>
-                    <div>
-                        <label class="block font-semibold mb-1 text-slate-700 dark:text-slate-300">Ngày Kết Thúc *</label>
-                        <input type="date" id="planEndDate" required class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500">
-                    </div>
-                </div>
-
-                <!-- Footer buttons -->
-                <div class="flex justify-end space-x-2 pt-3 border-t border-slate-100 dark:border-slate-700">
-                    <button type="button" onclick="closePlanModal()" class="px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-700 hover:bg-slate-200 text-slate-700 dark:text-slate-300 transition-all">Hủy</button>
-                    <button type="submit" class="px-5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold shadow-md transition-all">Lưu Kế Hoạch</button>
-                </div>
-            </form>
-        </div>
+      </div>
+      <div class="p-track" style="background:rgba(255,255,255,0.24);">
+        <div class="p-fill" id="today-bar" style="background:#fff;width:0%"></div>
+      </div>
     </div>
 
-    <div id="calendarModal" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-sm hidden p-4 overflow-y-auto">
-        <div class="bg-white dark:bg-slate-800 rounded-3xl max-w-4xl w-full p-6 shadow-2xl border border-slate-200 dark:border-slate-700 my-8">
-            <div class="flex justify-between items-start pb-4 mb-4 border-b border-slate-100 dark:border-slate-700">
-                <div>
-                    <h3 id="calModalTitle" class="text-base font-bold text-slate-900 dark:text-slate-100">Bảng Đánh Dấu Chi Tiết Theo Ngày</h3>
-                    <p id="calModalSubtitle" class="text-xs text-slate-500 dark:text-slate-400 mt-0.5"></p>
-                </div>
-                <button onclick="closeCalendarModal()" class="p-1.5 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 rounded-lg">
-                    <i class="fa-solid fa-xmark text-base"></i>
-                </button>
-            </div>
+    <div class="sec-head">
+      <h2><i data-lucide="zap" style="color:var(--amber);"></i> Đầu Việc Theo Khung Giờ</h2>
+      <button type="button" class="btn btn-emerald" onclick="openHabitModal()">
+        <i data-lucide="plus" class="ic-xs"></i> Đầu việc
+      </button>
+    </div>
+    <div id="today-slots-container"></div>
 
-            <!-- Legend and quick stats -->
-            <div class="flex flex-wrap items-center justify-between gap-3 text-xs mb-4 bg-slate-50 dark:bg-slate-900/50 p-3 rounded-2xl border border-slate-100 dark:border-slate-700/60">
-                <div class="flex items-center space-x-3">
-                    <span class="flex items-center space-x-1.5">
-                        <span class="w-3.5 h-3.5 rounded-md bg-emerald-500 inline-block"></span>
-                        <span class="text-slate-600 dark:text-slate-400 font-medium">Đã hoàn thành</span>
-                    </span>
-                    <span class="flex items-center space-x-1.5">
-                        <span class="w-3.5 h-3.5 rounded-md bg-slate-200 dark:bg-slate-700 inline-block"></span>
-                        <span class="text-slate-600 dark:text-slate-400 font-medium">Chưa thực hiện</span>
-                    </span>
-                    <span class="flex items-center space-x-1.5">
-                        <span class="w-3.5 h-3.5 rounded-md border-2 border-indigo-500 inline-block"></span>
-                        <span class="text-slate-600 dark:text-slate-400 font-medium">Hôm nay</span>
-                    </span>
-                </div>
-                <div id="calStatsSummary" class="font-semibold text-indigo-600 dark:text-indigo-400">
-                    0/0 ngày (0%)
-                </div>
-            </div>
+    <div class="card" style="margin-top:14px;">
+      <div class="sec-head" style="margin:0 0 9px;">
+        <h2><i data-lucide="feather" style="color:var(--emerald);"></i> Ghi Nhanh Tâm Trạng & Bài Học</h2>
+      </div>
+      <div class="mood-row" id="mood-selector">
+        <div class="mood-pill active" data-mood="😌 Bình an" onclick="pickMood('😌 Bình an', this)"><i data-lucide="smile" class="ic-xs"></i> Bình an</div>
+        <div class="mood-pill" data-mood="💪 Tập trung" onclick="pickMood('💪 Tập trung', this)"><i data-lucide="zap" class="ic-xs"></i> Tập trung</div>
+        <div class="mood-pill" data-mood="😤 Áp lực" onclick="pickMood('😤 Áp lực', this)"><i data-lucide="alert-circle" class="ic-xs"></i> Áp lực</div>
+        <div class="mood-pill" data-mood="🌱 Học được" onclick="pickMood('🌱 Học được', this)"><i data-lucide="sprout" class="ic-xs"></i> Học được</div>
+      </div>
+      <div class="field" style="margin-bottom:9px;">
+        <textarea id="journal-input" rows="2" placeholder="Ghi 1–2 dòng xả áp lực hoặc điều bạn làm tốt hôm nay..."></textarea>
+      </div>
+      <button type="button" class="btn btn-primary" style="width:100%;padding:9px;" onclick="saveJournal()">
+        <i data-lucide="save" class="ic-xs"></i> Lưu Ghi Chú Hôm Nay
+      </button>
+      <div id="recent-journals" style="margin-top:8px;"></div>
+    </div>
+  </div>
 
-            <!-- Scrollable Day Grid Container -->
-            <div id="calendarGridContainer" class="max-h-[60vh] overflow-y-auto pr-1">
-                <!-- Day cells populated dynamically -->
-            </div>
+  <!-- TAB 2: LỘ TRÌNH & LỊCH -->
+  <div id="view-plan" class="view">
+    <div class="seg-wrap">
+      <button type="button" class="seg-btn active" id="seg-tree" onclick="switchPlanSub('tree')"><i data-lucide="target" class="ic-xs"></i> Cây Mục Tiêu</button>
+      <button type="button" class="seg-btn" id="seg-cal" onclick="switchPlanSub('cal')"><i data-lucide="calendar" class="ic-xs"></i> Lịch Tháng</button>
+    </div>
+
+    <div id="plan-sub-tree">
+      <div class="vision-card">
+        <div style="font-size:10px;font-weight:800;color:var(--primary);letter-spacing:0.5px;margin-bottom:4px;">TẦM NHÌN 5 NĂM (2026–2031)</div>
+        <div id="v5y-display" style="font-size:14px;font-weight:800;line-height:1.4;color:var(--text);"></div>
+      </div>
+      <div class="sec-head">
+        <h2><i data-lucide="git-branch" style="color:var(--primary);"></i> Lộ Trình Năm → Tháng → Ngày</h2>
+        <button type="button" class="btn btn-primary" onclick="openGoalModal()"><i data-lucide="plus" class="ic-xs"></i> Mục tiêu</button>
+      </div>
+      <div id="linked-tree"></div>
+    </div>
+
+    <div id="plan-sub-cal" style="display:none;">
+      <div class="card">
+        <div class="cal-top">
+          <button type="button" class="btn btn-sm" onclick="changeMonth(-1)"><i data-lucide="chevron-left" class="ic-sm"></i></button>
+          <div id="hb-month-title" style="font-size:14px;font-weight:800;color:var(--primary);">Tháng 12 / 2026</div>
+          <button type="button" class="btn btn-sm" onclick="changeMonth(1)"><i data-lucide="chevron-right" class="ic-sm"></i></button>
         </div>
-    </div>
-
-    <div id="reminderModal" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-sm hidden p-4 overflow-y-auto">
-        <div class="bg-white dark:bg-slate-800 rounded-3xl max-w-md w-full p-6 shadow-2xl border border-slate-200 dark:border-slate-700 my-8 text-xs">
-            <div class="flex justify-between items-center pb-4 mb-4 border-b border-slate-100 dark:border-slate-700">
-                <h3 class="text-base font-bold"><i class="fa-solid fa-bell text-indigo-500 mr-2"></i>Nhắc nhở check-in</h3>
-                <button onclick="closeReminderModal()" class="p-1.5 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 rounded-lg"><i class="fa-solid fa-xmark text-base"></i></button>
-            </div>
-            <label class="flex items-center justify-between p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-900/50 border border-slate-100 dark:border-slate-700/60 cursor-pointer">
-                <span><span class="block font-semibold text-sm">Bật thông báo</span><span id="reminderStatus" class="text-slate-500 dark:text-slate-400"></span></span>
-                <input type="checkbox" id="reminderEnabled" onchange="setRemindersEnabled(this.checked)" class="w-5 h-5 accent-indigo-600">
-            </label>
-            <div class="grid grid-cols-2 gap-3 mt-4">
-                <div><label class="block font-semibold mb-1">☀️ Nhắc buổi sáng</label>
-                    <input type="time" id="reminderTime0" onchange="saveReminderTimes()" class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl"></div>
-                <div><label class="block font-semibold mb-1">🌙 Nhắc buổi tối</label>
-                    <input type="time" id="reminderTime1" onchange="saveReminderTimes()" class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl"></div>
-            </div>
-            <p class="text-slate-500 dark:text-slate-400 mt-2">Chỉ nhắc khi hôm nay còn kế hoạch chưa check-in. Xóa giờ để tắt mốc đó.</p>
-            <button onclick="sendTestNotification()" class="mt-4 w-full px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold transition-all"><i class="fa-solid fa-paper-plane mr-1.5"></i>Gửi thông báo thử</button>
-            <div id="reminderHelp" class="mt-4 p-3 rounded-2xl bg-amber-50 dark:bg-amber-950/30 text-amber-800 dark:text-amber-200 leading-relaxed"></div>
+        <div class="cal-grid" id="unified-cal"></div>
+        <div class="cal-legend">
+          <span>Ít</span>
+          <span class="leg-sq" style="background:var(--surface-2);border:1px solid var(--border);"></span>
+          <span class="leg-sq" style="background:rgba(16,185,129,0.25);"></span>
+          <span class="leg-sq" style="background:rgba(16,185,129,0.58);"></span>
+          <span class="leg-sq" style="background:var(--emerald);"></span>
+          <span>Đủ 100%</span>
         </div>
+      </div>
+      <div class="card">
+        <div class="sec-head" style="margin-top:0;">
+          <h2 id="selected-day-title"><i data-lucide="check-circle-2" style="color:var(--emerald);"></i> Chi tiết ngày</h2>
+        </div>
+        <div id="day-checklist"></div>
+        <div id="day-journal-view"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 3: BẢNG TRẮNG -->
+  <div id="view-board" class="view">
+    <div class="wb-toolbar">
+      <button type="button" class="color-dot-btn" style="background:#fef3c7;" onclick="addNote('#fef3c7')" title="Thêm ghi chú vàng"><i data-lucide="plus" class="ic-xs"></i></button>
+      <button type="button" class="color-dot-btn" style="background:#dbeafe;" onclick="addNote('#dbeafe')" title="Thêm ghi chú xanh"><i data-lucide="plus" class="ic-xs"></i></button>
+      <button type="button" class="color-dot-btn" style="background:#d1fae5;" onclick="addNote('#d1fae5')" title="Thêm ghi chú lá"><i data-lucide="plus" class="ic-xs"></i></button>
+      <button type="button" class="color-dot-btn" style="background:#fce7f3;" onclick="addNote('#fce7f3')" title="Thêm ghi chú hồng"><i data-lucide="plus" class="ic-xs"></i></button>
+      <label class="btn btn-sm btn-primary" style="cursor:pointer;"><i data-lucide="image" class="ic-xs"></i> Ảnh<input type="file" accept="image/*" style="display:none;" onchange="handleImageUpload(event)"></label>
+      <button type="button" class="btn btn-sm" id="btn-connect" onclick="toggleConnectMode()"><i data-lucide="link-2" class="ic-xs"></i> Nối thẻ</button>
     </div>
 
-    <div id="toastNotification" class="fixed bottom-5 right-5 z-50 bg-slate-900 text-white px-4 py-3 rounded-2xl shadow-xl transform translate-y-24 opacity-0 transition-all duration-300 flex items-center space-x-3 text-xs">
-        <i id="toastIcon" class="fa-solid fa-circle-check text-emerald-400 text-sm"></i>
-        <span id="toastMessage">Đã cập nhật thành công!</span>
+    <div class="wb-stage" id="wb-stage">
+      <div class="wb-floating-hint" id="connect-hint">
+        <span class="inline-ic"><i data-lucide="link-2" class="ic-xs"></i> Chạm thẻ 1 rồi chạm thẻ 2 để nối (chạm lại để gỡ).</span>
+        <button type="button" class="btn btn-sm" style="background:rgba(255,255,255,0.2);color:#fff;border:none;" onclick="toggleConnectMode()">Xong</button>
+      </div>
+
+      <div class="wb-world" id="wb-world">
+        <svg class="wb-svg" id="wb-svg"></svg>
+        <div id="wb-items"></div>
+      </div>
+
+      <div class="wb-zoom-pill">
+        <button type="button" class="wb-zoom-btn" onclick="zoomBoard(-0.15)" title="Thu nhỏ"><i data-lucide="minus" class="ic-xs"></i></button>
+        <span id="zoom-label" style="font-size:11px;font-weight:800;min-width:38px;text-align:center;">65%</span>
+        <button type="button" class="wb-zoom-btn" onclick="zoomBoard(0.15)" title="Phóng to"><i data-lucide="plus" class="ic-xs"></i></button>
+        <button type="button" class="wb-zoom-btn" onclick="fitBoard()" title="Toàn cảnh"><i data-lucide="maximize-2" class="ic-xs"></i></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 4: TÀI CHÍNH & BIỂU ĐỒ -->
+  <div id="view-analytics" class="view">
+    <div class="runway-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <span class="inline-ic" style="font-size:11px;font-weight:800;opacity:0.92;letter-spacing:0.3px;"><i data-lucide="plane-takeoff" class="ic-xs"></i> ĐƯỜNG BĂNG TỰ DO TÀI CHÍNH</span>
+        <button type="button" class="btn btn-sm" style="background:rgba(255,255,255,0.2);color:#fff;border:none;" onclick="openFinanceModal()"><i data-lucide="sliders-horizontal" class="ic-xs"></i> Cài đặt quỹ</button>
+      </div>
+      <div class="runway-big" id="runway-months">0.0 tháng sống độc lập</div>
+      <div style="font-size:12px;opacity:0.92;" id="runway-desc">Dựa trên chi phí tối thiểu 6 triệu/tháng</div>
     </div>
 
-    <!-- Footer -->
-    <footer class="mt-auto py-5 text-center text-xs text-slate-400 border-t border-slate-200 dark:border-slate-800">
-        MasterPlan 5Y — Từng bước nhỏ mỗi ngày kiến tạo tương lai 5 năm.
-    </footer>
-
-    <script>
-        // --- DOMAIN METADATA CONFIGURATION ---
-        const DOMAIN_CONFIG = {
-            career: { label: 'Sự nghiệp & Học vấn', icon: 'fa-briefcase', color: 'indigo' },
-            finance: { label: 'Tài chính & Đầu tư', icon: 'fa-coins', color: 'emerald' },
-            health: { label: 'Sức khỏe & Thể chất', icon: 'fa-heart-pulse', color: 'rose' },
-            personal: { label: 'Phát triển bản thân', icon: 'fa-seedling', color: 'amber' }
-        };
-
-        // --- SEED SAMPLE DATA FOR INITIAL RUN ---
-        const todayStr = getIsoDate(new Date());
-
-        const INITIAL_PLANS = [
-            {
-                id: 'plan_1',
-                domain: 'career',
-                title: 'Nâng cao năng lực kỹ thuật & Đạt chứng chỉ Chuyên sâu',
-                goal: 'Học 1 giờ mỗi ngày và giải quyết 1 bài toán thực tế.',
-                startDate: formatDateOffset(-10),
-                endDate: formatDateOffset(80),
-                completedDays: [formatDateOffset(-5), formatDateOffset(-4), formatDateOffset(-3), formatDateOffset(-2), formatDateOffset(-1), todayStr]
-            },
-            {
-                id: 'plan_2',
-                domain: 'health',
-                title: 'Chạy bộ 3km & Rèn luyện thể lực bền bỉ',
-                goal: 'Duy trì thói quen vận động ít nhất 20 phút mỗi ngày.',
-                startDate: formatDateOffset(-20),
-                endDate: formatDateOffset(40),
-                completedDays: [formatDateOffset(-3), formatDateOffset(-2), formatDateOffset(-1)]
-            },
-            {
-                id: 'plan_3',
-                domain: 'finance',
-                title: 'Ghi chép chi tiêu & Đầu tư tích sản định kỳ',
-                goal: 'Kiểm soát dòng tiền và duy trì kỷ luật tích lũy mỗi ngày.',
-                startDate: formatDateOffset(-30),
-                endDate: formatDateOffset(120),
-                completedDays: [formatDateOffset(-1), todayStr]
-            }
-        ];
-
-        // --- APPLICATION STATE ---
-        let plans = JSON.parse(localStorage.getItem('masterplan_5y_data')) || INITIAL_PLANS;
-        let currentFilter = 'all';
-        let searchQuery = '';
-        let activeCalendarPlanId = null;
-        let activeView = 'list';
-        let chartInstances = {};
-
-        // --- STREAMING_CHUNK:View Switching Logic ---
-        function switchView(viewName) {
-            activeView = viewName;
-
-            // Toggle view containers
-            ['list', 'gantt', 'analytics'].forEach(v => {
-                const el = document.getElementById(`view-${v}`);
-                const tab = document.getElementById(`tabBtn-${v}`);
-                if (v === viewName) {
-                    el.classList.remove('hidden');
-                    tab.className = 'px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center space-x-2 bg-indigo-600 text-white shadow-xs';
-                } else {
-                    el.classList.add('hidden');
-                    tab.className = 'px-4 py-2 rounded-xl text-xs font-semibold transition-all flex items-center space-x-2 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700/60';
-                }
-            });
-
-            if (viewName === 'gantt') {
-                renderGanttChart();
-            } else if (viewName === 'analytics') {
-                renderAnalyticsCharts();
-            }
-        }
-
-        // --- HELPER DATE FUNCTIONS ---
-        function getIsoDate(d) {
-            const year = d.getFullYear();
-            const month = String(d.getMonth() + 1).padStart(2, '0');
-            const day = String(d.getDate()).padStart(2, '0');
-            return `${year}-${month}-${day}`;
-        }
-
-        function formatDateOffset(daysOffset) {
-            const d = new Date();
-            d.setDate(d.getDate() + daysOffset);
-            return getIsoDate(d);
-        }
-
-        function formatDisplayDate(isoString) {
-            if (!isoString) return '';
-            const [y, m, d] = isoString.split('-');
-            return `${d}/${m}/${y}`;
-        }
-
-        function getDatesInRange(startIso, endIso) {
-            const dates = [];
-            let curr = new Date(startIso);
-            const stop = new Date(endIso);
-            while (curr <= stop) {
-                dates.push(getIsoDate(curr));
-                curr.setDate(curr.getDate() + 1);
-            }
-            return dates;
-        }
-
-        // --- STREAMING_CHUNK:Theme setup and persistence ---
-        const themeToggleBtn = document.getElementById('themeToggleBtn');
-        const htmlElement = document.documentElement;
-
-        function initTheme() {
-            const savedTheme = localStorage.getItem('masterplan_theme') || 'light';
-            if (savedTheme === 'dark') {
-                htmlElement.classList.add('dark');
-            } else {
-                htmlElement.classList.remove('dark');
-            }
-        }
-
-        themeToggleBtn.addEventListener('click', () => {
-            if (htmlElement.classList.contains('dark')) {
-                htmlElement.classList.remove('dark');
-                localStorage.setItem('masterplan_theme', 'light');
-            } else {
-                htmlElement.classList.add('dark');
-                localStorage.setItem('masterplan_theme', 'dark');
-            }
-        });
-
-        // --- TOAST NOTIFICATIONS ---
-        function showToast(msg, type = 'success') {
-            const toast = document.getElementById('toastNotification');
-            const text = document.getElementById('toastMessage');
-            const icon = document.getElementById('toastIcon');
-
-            text.textContent = msg;
-            if (type === 'success') {
-                icon.className = 'fa-solid fa-circle-check text-emerald-400 text-sm';
-            } else {
-                icon.className = 'fa-solid fa-circle-exclamation text-amber-400 text-sm';
-            }
-
-            toast.classList.remove('translate-y-24', 'opacity-0');
-            setTimeout(() => {
-                toast.classList.add('translate-y-24', 'opacity-0');
-            }, 2500);
-        }
-
-        // --- STORAGE SYNC ---
-        function saveToStorage() {
-            localStorage.setItem('masterplan_5y_data', JSON.stringify(plans));
-            syncReminderState();
-            updateOverallStats();
-            if (activeView === 'list') {
-                renderTodayTasks();
-                renderPlans();
-            } else if (activeView === 'gantt') {
-                renderGanttChart();
-            } else if (activeView === 'analytics') {
-                renderAnalyticsCharts();
-            }
-        }
-
-        // --- STREAMING_CHUNK:Metrics and Statistics Engine ---
-        function updateOverallStats() {
-            const today = getIsoDate(new Date());
-
-            // 1. Total plans
-            document.getElementById('statTotalPlans').textContent = plans.length;
-
-            // 2. Today check-in ratio
-            const activePlansToday = plans.filter(p => today >= p.startDate && today <= p.endDate);
-            const doneToday = activePlansToday.filter(p => p.completedDays.includes(today)).length;
-            document.getElementById('statTodayCheckRatio').textContent = `${doneToday} / ${activePlansToday.length}`;
-
-            // 3. Accumulated days ratio
-            let totalRangeDays = 0;
-            let totalCompletedDays = 0;
-            plans.forEach(p => {
-                const dates = getDatesInRange(p.startDate, p.endDate);
-                totalRangeDays += dates.length;
-                totalCompletedDays += p.completedDays.length;
-            });
-            const totalRatio = totalRangeDays > 0 ? Math.round((totalCompletedDays / totalRangeDays) * 100) : 0;
-            document.getElementById('statTotalDaysRatio').textContent = `${totalRatio}%`;
-
-            // 4. Consecutive streak calculation across any plan
-            let streak = 0;
-            let checkCursor = new Date();
-            // If today is checked in at least one plan, start count from today; else start from yesterday
-            let isTodayChecked = plans.some(p => p.completedDays.includes(getIsoDate(checkCursor)));
-            if (!isTodayChecked) {
-                checkCursor.setDate(checkCursor.getDate() - 1);
-            }
-            while (true) {
-                const cursorIso = getIsoDate(checkCursor);
-                const hasDone = plans.some(p => p.completedDays.includes(cursorIso));
-                if (hasDone) {
-                    streak++;
-                    checkCursor.setDate(checkCursor.getDate() - 1);
-                } else {
-                    break;
-                }
-            }
-            document.getElementById('statStreakDays').textContent = `${streak} ngày`;
-        }
-
-        // --- STREAMING_CHUNK:Rendering Today Focus widget ---
-        function renderTodayTasks() {
-            const container = document.getElementById('todayTasksList');
-            const today = getIsoDate(new Date());
-            
-            // Format vietnamese date string
-            const now = new Date();
-            const daysOfWeek = ['Chủ Nhật', 'Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy'];
-            document.getElementById('currentDateDisplay').textContent = `${daysOfWeek[now.getDay()]}, ${now.getDate()}/${now.getMonth() + 1}/${now.getFullYear()}`;
-
-            const activePlansToday = plans.filter(p => today >= p.startDate && today <= p.endDate);
-
-            if (activePlansToday.length === 0) {
-                container.innerHTML = `
-                    <div class="col-span-full py-3 text-center text-xs text-indigo-100 bg-white/10 rounded-2xl">
-                        Hôm nay không có kế hoạch nào trong giai đoạn thực thi.
-                    </div>
-                `;
-                return;
-            }
-
-            container.innerHTML = '';
-            activePlansToday.forEach(plan => {
-                const isChecked = plan.completedDays.includes(today);
-                const domain = DOMAIN_CONFIG[plan.domain] || DOMAIN_CONFIG.career;
-
-                const card = document.createElement('div');
-                card.className = `p-3.5 rounded-2xl backdrop-blur-sm border transition-all flex items-center justify-between ${
-                    isChecked 
-                        ? 'bg-emerald-500/25 border-emerald-400/40 text-white' 
-                        : 'bg-white/10 border-white/15 hover:bg-white/15 text-white'
-                }`;
-
-                card.innerHTML = `
-                    <div class="flex items-center space-x-3 overflow-hidden pr-2">
-                        <div class="w-8 h-8 rounded-xl bg-white/20 flex items-center justify-center text-xs shrink-0">
-                            <i class="fa-solid ${domain.icon}"></i>
-                        </div>
-                        <div class="truncate">
-                            <h4 class="font-bold text-xs truncate leading-tight">${plan.title}</h4>
-                            <p class="text-[10px] text-indigo-100 truncate mt-0.5">${plan.goal || 'Không có ghi chú'}</p>
-                        </div>
-                    </div>
-                    <button onclick="toggleDayCheck('${plan.id}', '${today}')" class="px-3 py-1.5 rounded-xl text-xs font-bold transition-all shrink-0 flex items-center space-x-1 ${
-                        isChecked 
-                            ? 'bg-white text-emerald-600 shadow-sm' 
-                            : 'bg-white/20 hover:bg-white/30 text-white'
-                    }">
-                        <i class="fa-solid ${isChecked ? 'fa-circle-check' : 'fa-circle'}"></i>
-                        <span>${isChecked ? 'Đã xong' : 'Điểm danh'}</span>
-                    </button>
-                `;
-                container.appendChild(card);
-            });
-        }
-
-        // --- STREAMING_CHUNK:Rendering main plans feed with daily previews ---
-        function renderPlans() {
-            const container = document.getElementById('plansContainer');
-            const emptyState = document.getElementById('emptyState');
-            const today = getIsoDate(new Date());
-
-            let filtered = plans.filter(p => {
-                const matchDomain = (currentFilter === 'all') || (p.domain === currentFilter);
-                const matchSearch = p.title.toLowerCase().includes(searchQuery.toLowerCase()) || 
-                                    (p.goal && p.goal.toLowerCase().includes(searchQuery.toLowerCase()));
-                return matchDomain && matchSearch;
-            });
-
-            if (filtered.length === 0) {
-                container.innerHTML = '';
-                emptyState.classList.remove('hidden');
-                return;
-            }
-            emptyState.classList.add('hidden');
-            container.innerHTML = '';
-
-            filtered.forEach(plan => {
-                const domain = DOMAIN_CONFIG[plan.domain] || DOMAIN_CONFIG.career;
-                const totalRangeDates = getDatesInRange(plan.startDate, plan.endDate);
-                const totalDaysCount = totalRangeDates.length;
-                const completedCount = plan.completedDays.length;
-                const percent = totalDaysCount > 0 ? Math.round((completedCount / totalDaysCount) * 100) : 0;
-
-                // Slice recent 14 days around today or window of days for quick view
-                const recentDates = totalRangeDates.slice(0, 14);
-
-                let recentDaysHtml = '';
-                recentDates.forEach(dateStr => {
-                    const isChecked = plan.completedDays.includes(dateStr);
-                    const isCurrentDay = (dateStr === today);
-                    const dayNum = dateStr.split('-')[2];
-
-                    recentDaysHtml += `
-                        <button onclick="toggleDayCheck('${plan.id}', '${dateStr}')" 
-                                class="day-box w-7 h-8 rounded-lg flex flex-col items-center justify-center text-[10px] font-bold border transition-all ${
-                                    isChecked 
-                                        ? 'bg-emerald-500 border-emerald-500 text-white shadow-xs' 
-                                        : 'bg-slate-50 dark:bg-slate-900 border-slate-200 dark:border-slate-700 text-slate-500 hover:border-indigo-400'
-                                } ${isCurrentDay ? 'ring-2 ring-indigo-500 ring-offset-1 dark:ring-offset-slate-800' : ''}" 
-                                title="${formatDisplayDate(dateStr)}: ${isChecked ? 'Đã hoàn thành' : 'Chưa đánh dấu'}">
-                            <span class="text-[9px] opacity-75">${dayNum}</span>
-                            <i class="fa-solid ${isChecked ? 'fa-check' : 'fa-minus'} text-[8px] mt-0.5"></i>
-                        </button>
-                    `;
-                });
-
-                const card = document.createElement('div');
-                card.className = 'bg-white dark:bg-slate-800 rounded-3xl p-5 border border-slate-200 dark:border-slate-700/80 shadow-xs hover:shadow-md transition-all';
-
-                card.innerHTML = `
-                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-100 dark:border-slate-700/60">
-                        <div class="flex items-center space-x-3">
-                            <div class="w-10 h-10 rounded-xl bg-${domain.color}-50 dark:bg-${domain.color}-950/40 text-${domain.color}-600 dark:text-${domain.color}-400 flex items-center justify-center text-sm shrink-0">
-                                <i class="fa-solid ${domain.icon}"></i>
-                            </div>
-                            <div>
-                                <div class="flex items-center space-x-2">
-                                    <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300">${domain.label}</span>
-                                    <span class="text-xs text-slate-400">${formatDisplayDate(plan.startDate)} - ${formatDisplayDate(plan.endDate)}</span>
-                                </div>
-                                <h3 class="font-bold text-sm sm:text-base text-slate-900 dark:text-slate-100 mt-0.5">${plan.title}</h3>
-                            </div>
-                        </div>
-
-                        <div class="flex items-center space-x-1.5 self-end sm:self-center">
-                            <button onclick="openCalendarModal('${plan.id}')" class="px-3 py-1.5 rounded-xl bg-indigo-50 dark:bg-indigo-950/40 text-indigo-600 dark:text-indigo-400 text-xs font-semibold hover:bg-indigo-100 transition-all flex items-center space-x-1.5">
-                                <i class="fa-solid fa-calendar-days"></i>
-                                <span>Xem toàn bộ ngày</span>
-                            </button>
-                            <button onclick="editPlan('${plan.id}')" class="p-2 rounded-xl text-slate-400 hover:text-indigo-600 hover:bg-slate-100 dark:hover:bg-slate-700 transition-all" title="Chỉnh sửa">
-                                <i class="fa-solid fa-pen-to-square"></i>
-                            </button>
-                            <button onclick="deletePlan('${plan.id}')" class="p-2 rounded-xl text-slate-400 hover:text-rose-600 hover:bg-slate-100 dark:hover:bg-slate-700 transition-all" title="Xóa kế hoạch">
-                                <i class="fa-solid fa-trash"></i>
-                            </button>
-                        </div>
-                    </div>
-
-                    <!-- Description / Target -->
-                    ${plan.goal ? `<p class="text-xs text-slate-500 dark:text-slate-400 mt-2.5 bg-slate-50 dark:bg-slate-900/40 p-2.5 rounded-xl border border-slate-100 dark:border-slate-800">${plan.goal}</p>` : ''}
-
-                    <!-- Progress bar -->
-                    <div class="mt-3.5 space-y-1">
-                        <div class="flex justify-between items-center text-xs">
-                            <span class="font-medium text-slate-500 dark:text-slate-400">Tiến độ hoàn thành: <span class="font-bold text-slate-700 dark:text-slate-200">${completedCount}</span> / ${totalDaysCount} ngày</span>
-                            <span class="font-bold text-indigo-600 dark:text-indigo-400">${percent}%</span>
-                        </div>
-                        <div class="w-full bg-slate-100 dark:bg-slate-700 h-2 rounded-full overflow-hidden">
-                            <div class="bg-indigo-600 h-full rounded-full transition-all duration-300" style="width: ${percent}%"></div>
-                        </div>
-                    </div>
-
-                    <!-- Daily check shortcuts (Initial Days Strip) -->
-                    <div class="mt-4 pt-3 border-t border-slate-100 dark:border-slate-700/60">
-                        <div class="flex items-center justify-between mb-2">
-                            <span class="text-[11px] font-semibold text-slate-400">Check-in nhanh (Mở đầu / Gần nhất):</span>
-                            <button onclick="openCalendarModal('${plan.id}')" class="text-[11px] text-indigo-600 dark:text-indigo-400 font-semibold hover:underline">
-                                Xem tất cả ${totalDaysCount} ngày &rarr;
-                            </button>
-                        </div>
-                        <div class="flex flex-wrap items-center gap-1.5">
-                            ${recentDaysHtml}
-                        </div>
-                    </div>
-                `;
-                container.appendChild(card);
-            });
-        }
-
-        // --- STREAMING_CHUNK:Day Check Toggle logic with Streak recalculations ---
-        function toggleDayCheck(planId, dateIso) {
-            const plan = plans.find(p => p.id === planId);
-            if (!plan) return;
-
-            const idx = plan.completedDays.indexOf(dateIso);
-            if (idx > -1) {
-                plan.completedDays.splice(idx, 1);
-            } else {
-                plan.completedDays.push(dateIso);
-            }
-
-            saveToStorage();
-
-            // Refresh modal if active
-            if (activeCalendarPlanId === planId) {
-                renderCalendarModalContent(plan);
-            }
-        }
-
-        // --- STREAMING_CHUNK:Filter and Search Handlers ---
-        function setDomainFilter(domainKey) {
-            currentFilter = domainKey;
-            document.querySelectorAll('#domainFilterGroup .filter-chip').forEach(btn => {
-                if (btn.getAttribute('data-filter') === domainKey) {
-                    btn.className = 'filter-chip px-3 py-1.5 rounded-xl text-xs font-semibold bg-indigo-600 text-white transition-all';
-                } else {
-                    btn.className = 'filter-chip px-3 py-1.5 rounded-xl text-xs font-semibold bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:bg-slate-100 transition-all';
-                }
-            });
-            renderPlans();
-        }
-
-        function handleSearch(val) {
-            searchQuery = val;
-            renderPlans();
-        }
-
-        // --- STREAMING_CHUNK:Plan Modal Create/Edit Flow ---
-        function openPlanModal(planId = null) {
-            const modal = document.getElementById('planModal');
-            const titleEl = document.getElementById('planModalTitle');
-            const form = document.getElementById('planForm');
-            form.reset();
-
-            if (planId) {
-                titleEl.textContent = 'Chỉnh Sửa Kế Hoạch';
-                const p = plans.find(item => item.id === planId);
-                if (!p) return;
-                document.getElementById('planId').value = p.id;
-                document.getElementById('planDomain').value = p.domain;
-                document.getElementById('planTitle').value = p.title;
-                document.getElementById('planGoal').value = p.goal || '';
-                document.getElementById('planStartDate').value = p.startDate;
-                document.getElementById('planEndDate').value = p.endDate;
-            } else {
-                titleEl.textContent = 'Tạo Kế Hoạch Chiến Lược Mới';
-                document.getElementById('planId').value = '';
-                document.getElementById('planStartDate').value = getIsoDate(new Date());
-                document.getElementById('planEndDate').value = formatDateOffset(90);
-            }
-
-            modal.classList.remove('hidden');
-        }
-
-        function closePlanModal() {
-            document.getElementById('planModal').classList.add('hidden');
-        }
-
-        function handlePlanSubmit(e) {
-            e.preventDefault();
-            const id = document.getElementById('planId').value;
-            const domain = document.getElementById('planDomain').value;
-            const title = document.getElementById('planTitle').value.trim();
-            const goal = document.getElementById('planGoal').value.trim();
-            const startDate = document.getElementById('planStartDate').value;
-            const endDate = document.getElementById('planEndDate').value;
-
-            if (new Date(startDate) > new Date(endDate)) {
-                showToast('Ngày bắt đầu không được sau ngày kết thúc!', 'error');
-                return;
-            }
-
-            if (id) {
-                // Update
-                const p = plans.find(item => item.id === id);
-                if (p) {
-                    p.domain = domain;
-                    p.title = title;
-                    p.goal = goal;
-                    p.startDate = startDate;
-                    p.endDate = endDate;
-                    // Filter out completedDays that fell out of new range
-                    p.completedDays = p.completedDays.filter(d => d >= startDate && d <= endDate);
-                }
-                showToast('Đã cập nhật kế hoạch thành công!');
-            } else {
-                // Create
-                const newPlan = {
-                    id: 'plan_' + Date.now(),
-                    domain,
-                    title,
-                    goal,
-                    startDate,
-                    endDate,
-                    completedDays: []
-                };
-                plans.unshift(newPlan);
-                showToast('Đã thêm kế hoạch chiến lược mới!');
-            }
-
-            saveToStorage();
-            closePlanModal();
-        }
-
-        function editPlan(id) {
-            openPlanModal(id);
-        }
-
-        function deletePlan(id) {
-            if (confirm('Bạn có chắc chắn muốn xóa kế hoạch này cùng toàn bộ lịch sử check-in không?')) {
-                plans = plans.filter(p => p.id !== id);
-                saveToStorage();
-                showToast('Đã xóa kế hoạch!');
-            }
-        }
-
-        // --- STREAMING_CHUNK:Full Calendar Matrix View Generator ---
-        function openCalendarModal(planId) {
-            const plan = plans.find(p => p.id === planId);
-            if (!plan) return;
-            activeCalendarPlanId = planId;
-
-            document.getElementById('calModalTitle').textContent = plan.title;
-            document.getElementById('calModalSubtitle').textContent = `Thời gian: ${formatDisplayDate(plan.startDate)} - ${formatDisplayDate(plan.endDate)}`;
-
-            renderCalendarModalContent(plan);
-            document.getElementById('calendarModal').classList.remove('hidden');
-        }
-
-        function renderCalendarModalContent(plan) {
-            const gridContainer = document.getElementById('calendarGridContainer');
-            const summary = document.getElementById('calStatsSummary');
-            const today = getIsoDate(new Date());
-
-            const dates = getDatesInRange(plan.startDate, plan.endDate);
-            const total = dates.length;
-            const done = plan.completedDays.length;
-            const pct = total > 0 ? Math.round((done / total) * 100) : 0;
-            summary.textContent = `Đã hoàn thành ${done}/${total} ngày (${pct}%)`;
-
-            // Group by Month & Year for neat organized layout
-            const monthGroups = {};
-            dates.forEach(d => {
-                const [y, m] = d.split('-');
-                const groupKey = `Tháng ${parseInt(m)} / ${y}`;
-                if (!monthGroups[groupKey]) monthGroups[groupKey] = [];
-                monthGroups[groupKey].push(d);
-            });
-
-            gridContainer.innerHTML = '';
-
-            for (const [monthLabel, mDates] of Object.entries(monthGroups)) {
-                const section = document.createElement('div');
-                section.className = 'mb-4';
-
-                let monthCells = '';
-                mDates.forEach(dateStr => {
-                    const isChecked = plan.completedDays.includes(dateStr);
-                    const isCurrent = (dateStr === today);
-                    const dayNum = parseInt(dateStr.split('-')[2]);
-
-                    monthCells += `
-                        <button onclick="toggleDayCheck('${plan.id}', '${dateStr}')" 
-                                class="day-box h-10 rounded-xl flex flex-col items-center justify-center text-xs font-semibold border transition-all ${
-                                    isChecked 
-                                        ? 'bg-emerald-500 border-emerald-500 text-white shadow-xs' 
-                                        : 'bg-slate-50 dark:bg-slate-900 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-400 hover:border-indigo-400'
-                                } ${isCurrent ? 'ring-2 ring-indigo-500 ring-offset-2 dark:ring-offset-slate-800' : ''}"
-                                title="${formatDisplayDate(dateStr)}">
-                            <span class="text-[10px] leading-none opacity-80">${dayNum}</span>
-                            <i class="fa-solid ${isChecked ? 'fa-check' : 'fa-circle'} text-[8px] mt-1 ${isChecked ? '' : 'opacity-20'}"></i>
-                        </button>
-                    `;
-                });
-
-                section.innerHTML = `
-                    <h5 class="text-xs font-bold text-slate-500 dark:text-slate-400 mb-2">${monthLabel}</h5>
-                    <div class="grid grid-cols-7 sm:grid-cols-10 md:grid-cols-14 gap-1.5">
-                        ${monthCells}
-                    </div>
-                `;
-                gridContainer.appendChild(section);
-            }
-        }
-
-        function closeCalendarModal() {
-            document.getElementById('calendarModal').classList.add('hidden');
-            activeCalendarPlanId = null;
-        }
-
-        // --- STREAMING_CHUNK:Rendering Gantt Chart / Timeline Visualization ---
-        function renderGanttChart() {
-            const container = document.getElementById('ganttTimelineWrapper');
-            if (!container) return;
-
-            if (plans.length === 0) {
-                container.innerHTML = `<p class="text-xs text-slate-400 py-8 text-center">Chưa có kế hoạch nào để vẽ sơ đồ dòng thời gian.</p>`;
-                return;
-            }
-
-            // Determine global timeline boundary (min start date to max end date)
-            let minTime = Infinity;
-            let maxTime = -Infinity;
-
-            plans.forEach(p => {
-                const s = new Date(p.startDate).getTime();
-                const e = new Date(p.endDate).getTime();
-                if (s < minTime) minTime = s;
-                if (e > maxTime) maxTime = e;
-            });
-
-            // Ensure at least 6 months spread for aesthetic scaling
-            const totalDuration = Math.max(maxTime - minTime, 1000 * 60 * 60 * 24 * 180);
-            const nowTime = new Date().getTime();
-
-            // Construct Timeline Header (Quarter / Year markers)
-            const startDateObj = new Date(minTime);
-            const endDateObj = new Date(maxTime);
-            let timeMarkersHtml = '';
-            const steps = 6;
-            for (let i = 0; i <= steps; i++) {
-                const markerDate = new Date(minTime + (totalDuration / steps) * i);
-                const label = `${markerDate.getMonth() + 1}/${markerDate.getFullYear()}`;
-                timeMarkersHtml += `<span class="text-[10px] font-semibold text-slate-400">${label}</span>`;
-            }
-
-            // Current day marker percentage
-            const todayOffsetPct = Math.max(0, Math.min(100, ((nowTime - minTime) / totalDuration) * 100));
-
-            let rowsHtml = '';
-            plans.forEach((plan, idx) => {
-                const domain = DOMAIN_CONFIG[plan.domain] || DOMAIN_CONFIG.career;
-                const pStart = new Date(plan.startDate).getTime();
-                const pEnd = new Date(plan.endDate).getTime();
-
-                const leftPct = Math.max(0, Math.min(100, ((pStart - minTime) / totalDuration) * 100));
-                const widthPct = Math.max(2, Math.min(100 - leftPct, ((pEnd - pStart) / totalDuration) * 100));
-
-                const dates = getDatesInRange(plan.startDate, plan.endDate);
-                const pct = dates.length > 0 ? Math.round((plan.completedDays.length / dates.length) * 100) : 0;
-
-                const bgColors = {
-                    career: 'bg-indigo-500',
-                    finance: 'bg-emerald-500',
-                    health: 'bg-rose-500',
-                    personal: 'bg-amber-500'
-                };
-                const barColor = bgColors[plan.domain] || 'bg-indigo-500';
-
-                rowsHtml += `
-                    <div class="group relative bg-slate-50 dark:bg-slate-900/60 rounded-2xl p-3 border border-slate-100 dark:border-slate-700/60 hover:border-indigo-400 transition-all">
-                        <div class="flex items-center justify-between text-xs mb-2">
-                            <div class="flex items-center space-x-2">
-                                <span class="w-6 h-6 rounded-lg ${barColor} text-white flex items-center justify-center text-[10px]"><i class="fa-solid ${domain.icon}"></i></span>
-                                <span class="font-bold text-slate-800 dark:text-slate-200">${plan.title}</span>
-                                <span class="text-[10px] text-slate-400">(${formatDisplayDate(plan.startDate)} &rarr; ${formatDisplayDate(plan.endDate)})</span>
-                            </div>
-                            <div class="flex items-center space-x-2">
-                                <span class="font-bold text-indigo-600 dark:text-indigo-400 text-xs">${pct}%</span>
-                                <button onclick="openCalendarModal('${plan.id}')" class="text-[10px] text-slate-400 hover:text-indigo-500 font-semibold" title="Xem chi tiết ngày">
-                                    <i class="fa-solid fa-arrow-up-right-from-square"></i>
-                                </button>
-                            </div>
-                        </div>
-
-                        <!-- Gantt track line -->
-                        <div class="relative w-full h-7 bg-slate-200 dark:bg-slate-800 rounded-xl overflow-hidden p-1">
-                            <!-- Today indicator line on track -->
-                            <div class="absolute top-0 bottom-0 w-0.5 bg-rose-500 z-10 opacity-70" style="left: ${todayOffsetPct}%;" title="Hôm nay"></div>
-
-                            <!-- Gantt span bar -->
-                            <div class="absolute top-1 bottom-1 rounded-lg ${barColor} shadow-xs flex items-center px-2 text-[10px] text-white font-bold transition-all duration-500 overflow-hidden" 
-                                 style="left: ${leftPct}%; width: ${widthPct}%;">
-                                <div class="absolute inset-0 bg-white/20" style="width: ${pct}%;"></div>
-                                <span class="relative z-10 truncate">${pct}% hoàn thành</span>
-                            </div>
-                        </div>
-                    </div>
-                `;
-            });
-
-            container.innerHTML = `
-                <!-- Timeline Header Bar -->
-                <div class="flex justify-between px-2 pb-2 border-b border-slate-200 dark:border-slate-700/60 mb-2">
-                    ${timeMarkersHtml}
-                </div>
-                <div class="space-y-2.5">
-                    ${rowsHtml}
-                </div>
-            `;
-        }
-
-        // --- STREAMING_CHUNK:Rendering Analytics & Chart.js Visualizations ---
-        function renderAnalyticsCharts() {
-            // Destroy prior instances to avoid canvas overlay glitches
-            if (chartInstances.domain) chartInstances.domain.destroy();
-            if (chartInstances.progress) chartInstances.progress.destroy();
-
-            const isDark = document.documentElement.classList.contains('dark');
-            const textColor = isDark ? '#94a3b8' : '#64748b';
-
-            // 1. Domain distribution data
-            const domainCounts = { career: 0, finance: 0, health: 0, personal: 0 };
-            plans.forEach(p => {
-                if (domainCounts[p.domain] !== undefined) domainCounts[p.domain]++;
-            });
-
-            const ctxDomain = document.getElementById('chartDomainDistribution');
-            if (ctxDomain) {
-                chartInstances.domain = new Chart(ctxDomain, {
-                    type: 'doughnut',
-                    data: {
-                        labels: ['Sự nghiệp & Học vấn', 'Tài chính & Đầu tư', 'Sức khỏe', 'Phát triển bản thân'],
-                        datasets: [{
-                            data: [domainCounts.career, domainCounts.finance, domainCounts.health, domainCounts.personal],
-                            backgroundColor: ['#6366f1', '#10b981', '#f43f5e', '#f59e0b'],
-                            borderWidth: 0
-                        }]
-                    },
-                    options: {
-                        responsive: true,
-                        maintainAspectRatio: false,
-                        plugins: {
-                            legend: {
-                                position: 'bottom',
-                                labels: { color: textColor, font: { family: 'Inter', size: 11 } }
-                            }
-                        },
-                        cutout: '70%'
-                    }
-                });
-            }
-
-            // 2. Completion rate per plan chart
-            const labels = plans.map(p => p.title.length > 20 ? p.title.substring(0, 18) + '...' : p.title);
-            const percentages = plans.map(p => {
-                const total = getDatesInRange(p.startDate, p.endDate).length;
-                return total > 0 ? Math.round((p.completedDays.length / total) * 100) : 0;
-            });
-
-            const ctxProgress = document.getElementById('chartPlanProgress');
-            if (ctxProgress) {
-                chartInstances.progress = new Chart(ctxProgress, {
-                    type: 'bar',
-                    data: {
-                        labels: labels,
-                        datasets: [{
-                            label: '% Hoàn thành',
-                            data: percentages,
-                            backgroundColor: '#6366f1',
-                            borderRadius: 8
-                        }]
-                    },
-                    options: {
-                        responsive: true,
-                        maintainAspectRatio: false,
-                        scales: {
-                            y: {
-                                beginAtZero: true,
-                                max: 100,
-                                ticks: { color: textColor, callback: val => val + '%' },
-                                grid: { color: isDark ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.05)' }
-                            },
-                            x: {
-                                ticks: { color: textColor, font: { size: 10 } },
-                                grid: { display: false }
-                            }
-                        },
-                        plugins: {
-                            legend: { display: false }
-                        }
-                    }
-                });
-            }
-
-            // 3. Balance insight cards
-            const balanceContainer = document.getElementById('balanceInsights');
-            if (balanceContainer) {
-                balanceContainer.innerHTML = Object.entries(DOMAIN_CONFIG).map(([key, item]) => {
-                    const count = domainCounts[key] || 0;
-                    return `
-                        <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-900/50 border border-slate-100 dark:border-slate-700/60 flex items-center space-x-3">
-                            <div class="w-10 h-10 rounded-xl bg-${item.color}-50 dark:bg-${item.color}-950/40 text-${item.color}-600 dark:text-${item.color}-400 flex items-center justify-center text-sm">
-                                <i class="fa-solid ${item.icon}"></i>
-                            </div>
-                            <div>
-                                <h4 class="text-xs font-bold">${item.label}</h4>
-                                <p class="text-[11px] text-slate-400 mt-0.5">${count} kế hoạch đang chạy</p>
-                            </div>
-                        </div>
-                    `;
-                }).join('');
-            }
-        }
-
-        // --- STREAMING_CHUNK:JSON Data Backup & Restore Operations ---
-        function exportData() {
-            const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(plans, null, 2));
-            const downloadAnchor = document.createElement('a');
-            downloadAnchor.setAttribute("href", dataStr);
-            downloadAnchor.setAttribute("download", `masterplan_backup_${getIsoDate(new Date())}.json`);
-            document.body.appendChild(downloadAnchor);
-            downloadAnchor.click();
-            downloadAnchor.remove();
-            showToast('Đã xuất file sao lưu dữ liệu!');
-        }
-
-        function importData(event) {
-            const file = event.target.files[0];
-            if (!file) return;
-
-            const reader = new FileReader();
-            reader.onload = function(e) {
-                try {
-                    const parsed = JSON.parse(e.target.result);
-                    if (Array.isArray(parsed)) {
-                        plans = parsed;
-                        saveToStorage();
-                        showToast('Phục hồi dữ liệu thành công!');
-                    } else {
-                        showToast('Định dạng file không hợp lệ!', 'error');
-                    }
-                } catch (err) {
-                    showToast('Lỗi khi đọc file sao lưu!', 'error');
-                }
-            };
-            reader.readAsText(file);
-            event.target.value = '';
-        }
-
-
-        // --- PWA: SERVICE WORKER, CÀI ĐẶT & NHẮC NHỞ ---
-        const LN = (window.Capacitor && Capacitor.isNativePlatform && Capacitor.isNativePlatform()) ? Capacitor.Plugins.LocalNotifications : null;
-        let nativePerm = 'default';
-        const NATIVE_HELP = '<b>Android:</b> nhắc nhở được đặt lịch bằng hệ thống nên vẫn hiện đúng giờ khi đóng app. Nếu máy tiết kiệm pin quá mạnh (Xiaomi, Oppo, Vivo...), hãy cho MasterPlan "Không hạn chế" pin / "Tự khởi động". Mỗi lần mở app, lịch 7 ngày tới được cập nhật lại.';
-        async function getPerm(ask) {
-            if (LN) {
-                let p = await LN.checkPermissions();
-                if (ask && p.display !== 'granted' && p.display !== 'denied') p = await LN.requestPermissions();
-                nativePerm = p.display === 'granted' ? 'granted' : p.display === 'denied' ? 'denied' : 'default';
-                return nativePerm;
-            }
-            let perm = Notification.permission;
-            if (ask && perm === 'default') perm = await Notification.requestPermission();
-            return perm;
-        }
-        async function scheduleNative() {
-            if (!LN) return;
-            try {
-                const pend = await LN.getPending();
-                const old = pend.notifications.filter(n => n.id !== 999).map(n => ({ id: n.id }));
-                if (old.length) await LN.cancel({ notifications: old });
-                if (!reminderSettings.enabled || nativePerm !== 'granted') return;
-                const list = [], now = new Date(); let id = 1;
-                for (let d = 0; d < 7; d++) {
-                    const day = new Date(now.getFullYear(), now.getMonth(), now.getDate() + d), iso = getIsoDate(day);
-                    const active = plans.filter(p => iso >= p.startDate && iso <= p.endDate);
-                    const pending = active.filter(p => !p.completedDays.includes(iso));
-                    if (!pending.length) continue;
-                    (reminderSettings.times || []).forEach(t => {
-                        const m = /^(\d{2}):(\d{2})$/.exec(t || ''); if (!m) return;
-                        const at = new Date(day); at.setHours(+m[1], +m[2], 0, 0); if (at <= now) return;
-                        const body = d === 0
-                            ? pending.slice(0, 3).map(p => '• ' + p.title).join('\n') + (pending.length > 3 ? `\n…và ${pending.length - 3} mục tiêu khác` : '')
-                            : `Có ${active.length} mục tiêu cần thực hiện hôm nay.`;
-                        list.push({ id: id++, title: +m[1] < 12 ? `☀️ Hôm nay có ${pending.length} mục tiêu cần thực hiện` : `🌙 Còn ${pending.length} mục tiêu chưa check-in`, body, schedule: { at, allowWhileIdle: true } });
-                    });
-                }
-                if (list.length) await LN.schedule({ notifications: list });
-            } catch (e) {}
-        }
-        let swReg = null, deferredInstall = null;
-        let reminderSettings = JSON.parse(localStorage.getItem('masterplan_reminders') || 'null') || { enabled: false, times: ['08:00', '20:30'] };
-        const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
-        const isStandalone = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone;
-
-        if ('serviceWorker' in navigator && location.protocol !== 'file:') {
-            navigator.serviceWorker.register('sw.js').then(r => { swReg = r; }).catch(() => {});
-        }
-        window.addEventListener('beforeinstallprompt', e => {
-            e.preventDefault(); deferredInstall = e;
-            document.getElementById('installBtn').classList.replace('hidden', 'flex');
-        });
-        window.addEventListener('appinstalled', () => { document.getElementById('installBtn').classList.add('hidden'); showToast('Đã cài ứng dụng!'); });
-        async function installApp() {
-            if (!deferredInstall) return;
-            deferredInstall.prompt(); await deferredInstall.userChoice; deferredInstall = null;
-            document.getElementById('installBtn').classList.add('hidden');
-        }
-
-        function notifSupported() { return !!LN || 'Notification' in window; }
-        async function pageShow(title, body) {
-            if (LN) { await LN.schedule({ notifications: [{ id: 999, title, body, schedule: { at: new Date(Date.now() + 1500) } }] }); return; }
-            const opts = { body, icon: 'icons/icon-192.png', badge: 'icons/badge-96.png', tag: 'masterplan-daily', renotify: true, data: { url: './' } };
-            try {
-                const reg = swReg || (navigator.serviceWorker && await navigator.serviceWorker.getRegistration());
-                if (reg) { await reg.showNotification(title, opts); return; }
-            } catch (e) {}
-            try { new Notification(title, opts); } catch (e) {}
-        }
-        function syncReminderState() {
-            scheduleNative();
-            if (!window.MP) return;
-            MP.kvSet('plans', plans).catch(() => {});
-            MP.kvSet('settings', reminderSettings).catch(() => {});
-            if (!MP.pendingToday(plans).length && swReg && swReg.getNotifications) { // làm xong hết → dọn thông báo cũ
-                swReg.getNotifications({ tag: 'masterplan-daily' }).then(l => l.forEach(n => n.close())).catch(() => {});
-            }
-        }
-        function runReminderCheck() {
-            if (LN) return;
-            if (window.MP && notifSupported() && Notification.permission === 'granted') MP.checkReminders(pageShow).catch(() => {});
-        }
-        async function registerPeriodicSync() {
-            try {
-                const reg = await navigator.serviceWorker.ready;
-                if (!('periodicSync' in reg)) return false;
-                const st = await navigator.permissions.query({ name: 'periodic-background-sync' });
-                if (st.state !== 'granted') return false;
-                await reg.periodicSync.register('masterplan-reminder', { minInterval: 15 * 60 * 1000 });
-                return true;
-            } catch (e) { return false; }
-        }
-
-        function saveReminderSettings() {
-            localStorage.setItem('masterplan_reminders', JSON.stringify(reminderSettings));
-            syncReminderState(); refreshReminderUI();
-        }
-        function saveReminderTimes() {
-            reminderSettings.times = [document.getElementById('reminderTime0').value, document.getElementById('reminderTime1').value];
-            saveReminderSettings();
-        }
-        async function setRemindersEnabled(on) {
-            const box = document.getElementById('reminderEnabled');
-            if (on) {
-                if (!notifSupported()) {
-                    box.checked = false;
-                    showToast(isIOS && !isStandalone ? 'iPhone: hãy "Thêm vào MH chính" rồi mở app từ icon' : 'Trình duyệt không hỗ trợ thông báo', 'error');
-                    return;
-                }
-                let perm = await getPerm(true);
-                if (perm !== 'granted') { box.checked = false; showToast('Bạn chưa cấp quyền thông báo cho trang này', 'error'); refreshReminderUI(); return; }
-                reminderSettings.enabled = true;
-                registerPeriodicSync();
-                showToast('Đã bật nhắc nhở!');
-            } else {
-                reminderSettings.enabled = false;
-            }
-            saveReminderSettings();
-        }
-        async function sendTestNotification() {
-            if (!notifSupported()) return showToast('Thiết bị/trình duyệt chưa hỗ trợ thông báo', 'error');
-            let perm = await getPerm(true);
-            if (perm !== 'granted') return showToast('Chưa được cấp quyền thông báo', 'error');
-            await pageShow('🎯 MasterPlan 5Y', 'Thông báo hoạt động tốt! Đừng quên check-in hôm nay.');
-        }
-        function refreshReminderUI() {
-            const perm = LN ? nativePerm : (notifSupported() ? Notification.permission : 'unsupported');
-            const on = reminderSettings.enabled && perm === 'granted';
-            document.getElementById('reminderEnabled').checked = on;
-            document.getElementById('bellDot').classList.toggle('hidden', !on);
-            document.getElementById('reminderTime0').value = reminderSettings.times[0] || '';
-            document.getElementById('reminderTime1').value = reminderSettings.times[1] || '';
-            document.getElementById('reminderStatus').textContent =
-                perm === 'denied' ? 'Đã bị chặn - hãy mở lại trong cài đặt trình duyệt/điện thoại'
-                : perm === 'unsupported' ? 'Chưa hỗ trợ trên trình duyệt này' : on ? 'Đang bật' : 'Đang tắt';
-            document.getElementById('reminderHelp').innerHTML = LN ? NATIVE_HELP :
-                (isIOS && !isStandalone ? '<b>iPhone/iPad:</b> bấm nút Chia sẻ → "Thêm vào MH chính", rồi mở app từ icon mới bật được thông báo (iOS 16.4+).<br><br>' : '') +
-                '<b>Lưu ý:</b> thông báo được kiểm tra khi app đang mở hoặc chạy nền. Android (Chrome, đã cài app) thường nhắc đúng giờ cả khi đóng app; iPhone chỉ đảm bảo khi mở app.';
-        }
-        function openReminderModal() { refreshReminderUI(); document.getElementById('reminderModal').classList.remove('hidden'); }
-        function closeReminderModal() { document.getElementById('reminderModal').classList.add('hidden'); }
-
-        // --- APPLICATION INITIALIZATION ---
-        initTheme();
-        updateOverallStats();
-        renderTodayTasks();
-        renderPlans();
-        refreshReminderUI();
-        if (LN) getPerm(false).then(() => { refreshReminderUI(); scheduleNative(); });
-        if (window.MP) {
-            Promise.all([MP.kvSet('plans', plans), MP.kvSet('settings', reminderSettings)]).then(runReminderCheck).catch(() => {});
-            setInterval(runReminderCheck, 30000);
-            document.addEventListener('visibilitychange', () => { if (!document.hidden) runReminderCheck(); });
-            if (reminderSettings.enabled) registerPeriodicSync();
-        }
-    </script>
+    <div class="fin-kpi">
+      <div class="kpi-box"><span>ĐÃ TÍCH LŨY</span><strong id="fin-saved" style="color:var(--emerald);">0 Tr</strong></div>
+      <div class="kpi-box"><span>MỤC TIÊU</span><strong id="fin-target" style="color:var(--primary);">250 Tr</strong></div>
+      <div class="kpi-box"><span>ĐẠT ĐƯỢC</span><strong id="fin-pct" style="color:var(--amber);">0%</strong></div>
+    </div>
+
+    <div class="chart-grid">
+      <div class="card"><h3><i data-lucide="pie-chart" style="color:var(--primary);"></i> Tổng Quan 5 Năm</h3><canvas id="cDonut" class="c-box"></canvas></div>
+      <div class="card"><h3><i data-lucide="hexagon" style="color:var(--purple);"></i> Cân Bằng 4 Trụ Cột</h3><canvas id="cRadar" class="c-box"></canvas></div>
+      <div class="card"><h3><i data-lucide="bar-chart-3" style="color:var(--emerald);"></i> Tiến Độ Đầu Việc Tháng</h3><canvas id="cBar" class="c-box"></canvas></div>
+      <div class="card"><h3><i data-lucide="trending-up" style="color:var(--amber);"></i> Quỹ Tích Lũy Tháng</h3><canvas id="cArea" class="c-box"></canvas></div>
+    </div>
+
+    <div class="card">
+      <h3 style="color:var(--emerald);"><i data-lucide="wallet"></i> Cộng Tiền Tích Lũy Tháng</h3>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+        <div class="field"><label>Tháng</label><input type="month" id="led-month"></div>
+        <div class="field"><label>Số tiền (Triệu)</label><input type="number" step="0.1" id="led-amt" placeholder="VD: 8.5"></div>
+      </div>
+      <div class="field"><label>Ghi chú</label><input type="text" id="led-note" placeholder="Trích lương tháng..."></div>
+      <button type="button" class="btn btn-emerald" style="width:100%;padding:10px;" onclick="addLedger()"><i data-lucide="plus" class="ic-xs"></i> Cộng Vào Quỹ</button>
+      <div id="ledger-list" style="margin-top:11px;"></div>
+    </div>
+  </div>
+
+  <!-- TAB 5: CÀI ĐẶT -->
+  <div id="view-settings" class="view">
+    <div class="card">
+      <h3><i data-lucide="palette" style="color:var(--primary);"></i> Giao Diện Hiển Thị</h3>
+      <div class="seg-wrap" style="margin-bottom:0;">
+        <button type="button" class="seg-btn" id="th-light" onclick="setTheme('light')"><i data-lucide="sun" class="ic-xs"></i> Sáng</button>
+        <button type="button" class="seg-btn" id="th-warm" onclick="setTheme('warm')"><i data-lucide="book-open" class="ic-xs"></i> Vàng ấm</button>
+        <button type="button" class="seg-btn" id="th-dark" onclick="setTheme('dark')"><i data-lucide="moon" class="ic-xs"></i> Tối</button>
+      </div>
+    </div>
+    <div class="card">
+      <h3><i data-lucide="trophy" style="color:var(--amber);"></i> Tuyên Ngôn 5 Năm</h3>
+      <div class="field" style="margin-bottom:0;"><input type="text" id="inp-v5y" onchange="updateV5Y(this.value)"></div>
+    </div>
+    <div class="card">
+      <h3><i data-lucide="bell" style="color:var(--primary);"></i> Nhắc Nhở Hàng Ngày (Offline)</h3>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+        <div class="field"><label>Giờ nhắc</label><input type="time" id="noti-time" value="20:30"></div>
+        <div class="field"><label>Trạng thái</label><input type="text" id="noti-stat" value="Chưa bật" readonly></div>
+      </div>
+      <div class="field"><label>Lời nhắc</label><input type="text" id="noti-msg" value="Dành 2 phút đánh dấu Xây dựng kế hoạch hôm nay!"></div>
+      <button type="button" class="btn btn-primary" style="width:100%;padding:10px;" onclick="setNoti()"><i data-lucide="bell-ring" class="ic-xs"></i> Kích Hoạt Nhắc Nhở</button>
+    </div>
+    <div class="card">
+      <h3><i data-lucide="database" style="color:var(--emerald);"></i> Sao Lưu & Khôi Phục</h3>
+      <div style="display:flex;gap:8px;">
+        <button type="button" class="btn" style="flex:1;" onclick="exportJSON()"><i data-lucide="download" class="ic-xs"></i> Xuất JSON</button>
+        <label class="btn" style="flex:1;"><i data-lucide="upload" class="ic-xs"></i> Nhập JSON<input type="file" accept=".json" style="display:none;" onchange="importJSON(event)"></label>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- BOTTOM NAV -->
+<nav class="bottom-nav">
+  <button type="button" class="nav-item active" onclick="goTab('today', this)">
+    <div class="ico-wrap"><i data-lucide="check-square" class="ic-lg"></i></div>
+    <span>Hôm Nay</span>
+  </button>
+  <button type="button" class="nav-item" onclick="goTab('plan', this)">
+    <div class="ico-wrap"><i data-lucide="target" class="ic-lg"></i></div>
+    <span>Kế Hoạch</span>
+  </button>
+  <button type="button" class="nav-item" onclick="goTab('board', this)">
+    <div class="ico-wrap"><i data-lucide="sticky-note" class="ic-lg"></i></div>
+    <span>Bảng Trắng</span>
+  </button>
+  <button type="button" class="nav-item" onclick="goTab('analytics', this)">
+    <div class="ico-wrap"><i data-lucide="trending-up" class="ic-lg"></i></div>
+    <span>Quỹ & Biểu Đồ</span>
+  </button>
+  <button type="button" class="nav-item" onclick="goTab('settings', this)">
+    <div class="ico-wrap"><i data-lucide="settings" class="ic-lg"></i></div>
+    <span>Cài Đặt</span>
+  </button>
+</nav>
+
+<!-- MODAL GOAL -->
+<div class="modal" id="goalModal" onclick="if(event.target===this)closeModals()">
+  <div class="modal-box">
+    <h3 id="g-modal-title" style="margin-bottom:12px;font-size:15px;">Thêm Mục Tiêu</h3>
+    <input type="hidden" id="g-edit-id">
+    <div class="field" id="g-level-wrap">
+      <label>Cấp độ</label>
+      <select id="g-level" onchange="toggleParent()">
+        <option value="year">Mục tiêu Năm</option>
+        <option value="month">Mục tiêu Tháng</option>
+      </select>
+    </div>
+    <div class="field" id="g-pillar-wrap">
+      <label>Trụ cột</label>
+      <select id="g-pillar">
+        <option value="Kỹ năng">Kỹ năng & Giảng dạy</option>
+        <option value="Tài chính">Tài chính</option>
+        <option value="Tâm thức">Tâm thức & Sức khỏe</option>
+        <option value="Tự do">Tự do</option>
+      </select>
+    </div>
+    <div class="field" id="g-parent-wrap" style="display:none;"><label>Thuộc Mục tiêu Năm</label><select id="g-parent"></select></div>
+    <div class="field"><label>Tên mục tiêu (ngắn gọn)</label><input type="text" id="g-title" placeholder="VD: Đạt IELTS 7.0+"></div>
+    <div style="display:flex;gap:8px;margin-top:12px;">
+      <button type="button" class="btn" style="flex:1;" onclick="closeModals()">Hủy</button>
+      <button type="button" class="btn btn-primary" style="flex:1;" onclick="saveGoal()">Lưu</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL HABIT -->
+<div class="modal" id="habitModal" onclick="if(event.target===this)closeModals()">
+  <div class="modal-box">
+    <h3 id="h-modal-title" style="margin-bottom:12px;font-size:15px;">Thêm Đầu Việc Hàng Ngày</h3>
+    <input type="hidden" id="h-edit-id">
+    <div class="field"><label>Tên đầu việc</label><input type="text" id="h-name" placeholder="VD: Học từ vựng IELTS 45p"></div>
+    <div class="field">
+      <label>Khung giờ ưu tiên</label>
+      <select id="h-slot">
+        <option value="noon">Giờ nghỉ trưa (11h30 – 13h45)</option>
+        <option value="evening">Buổi tối</option>
+        <option value="any">Linh hoạt trong ngày</option>
+      </select>
+    </div>
+    <div class="field"><label>Gắn với Mục tiêu Tháng</label><select id="h-mgoal"></select></div>
+    <div class="field"><label>Chỉ tiêu ngày / tháng</label><input type="number" id="h-target" value="24" min="1" max="31"></div>
+    <div style="display:flex;gap:8px;margin-top:12px;">
+      <button type="button" class="btn" style="flex:1;" onclick="closeModals()">Hủy</button>
+      <button type="button" class="btn btn-emerald" style="flex:1;" onclick="saveHabit()">Lưu</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL FINANCE CONFIG -->
+<div class="modal" id="finModal" onclick="if(event.target===this)closeModals()">
+  <div class="modal-box">
+    <h3 style="margin-bottom:12px;font-size:15px;"><i data-lucide="sliders-horizontal" style="color:var(--emerald);"></i> Cài Đặt Quỹ Tự Do</h3>
+    <div class="field"><label>Mục tiêu quỹ 5 năm (Triệu VNĐ)</label><input type="number" step="1" id="f-target-inp"></div>
+    <div class="field"><label>Chi phí sinh hoạt tối thiểu / tháng (Triệu VNĐ)</label><input type="number" step="0.5" id="f-cost-inp"></div>
+    <div style="display:flex;gap:8px;margin-top:12px;">
+      <button type="button" class="btn" style="flex:1;" onclick="closeModals()">Hủy</button>
+      <button type="button" class="btn btn-emerald" style="flex:1;" onclick="saveFinanceConfig()">Lưu cấu hình</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast">Đã lưu</div>
+
+<script>
+var NOTE_COLORS = ['#fef3c7', '#dbeafe', '#d1fae5', '#fce7f3', '#ede9fe'];
+
+var DEFAULT_DB = {
+  theme: "light",
+  vision5Y: "Chuyển sang Giảng dạy & Tự do tài chính, sống vững vàng và bình an (2026–2031)",
+  yearGoals: [
+    { id: 1, pillar: "Kỹ năng", title: "Đạt IELTS 7.0+ trong 6 tháng" },
+    { id: 2, pillar: "Tài chính", title: "Quỹ dự phòng 12 tháng sinh hoạt" },
+    { id: 3, pillar: "Tâm thức", title: "Tâm bình an & chuẩn bị giáo án giảng dạy" }
+  ],
+  monthGoals: [
+    { id: 101, yearId: 1, title: "Nắm chắc ngữ pháp & 300 từ IELTS" },
+    { id: 102, yearId: 2, title: "Trích tiết kiệm cố định đầu tháng" },
+    { id: 103, yearId: 3, title: "Chánh niệm & soạn tài liệu giảng dạy" }
+  ],
+  habits: [
+    { id: 1001, monthGoalId: 101, slot: "noon", name: "Luyện Nghe/Đọc tiếng Anh (20p nghỉ trưa)", targetDays: 22, logs: {} },
+    { id: 1002, monthGoalId: 101, slot: "evening", name: "Học từ vựng & ngữ pháp IELTS (45p tối)", targetDays: 25, logs: {} },
+    { id: 1003, monthGoalId: 103, slot: "evening", name: "Soạn tài liệu chuyên môn & giảng dạy (30p)", targetDays: 20, logs: {} },
+    { id: 1004, monthGoalId: 103, slot: "any", name: "Chánh niệm hơi thở, giữ tâm tĩnh tại đơn vị", targetDays: 28, logs: {} }
+  ],
+  finTarget: 250,
+  monthlyCost: 6,
+  ledger: [
+    { id: 1, month: "2026-11", amount: 30, note: "Vốn tích lũy ban đầu" },
+    { id: 2, month: "2026-12", amount: 8, note: "Tiết kiệm tháng 12" }
+  ],
+  journals: {},
+  boardItems: [
+    { id: 1, type: 'note', x: 40, y: 40, color: '#fef3c7', title: 'Nguyên Tắc Trung Đạo', body: '- Ở lại có thời hạn & mục đích.\n- Coi lương hiện tại là bệ phóng.\n- Đủ quỹ + năng lực mới rời đi.' },
+    { id: 2, type: 'note', x: 340, y: 40, color: '#dbeafe', title: 'Lộ Trình IELTS 6 Tháng', body: '- T1–2: Ngữ pháp + Từ vựng.\n- T3–4: Luyện 4 kỹ năng.\n- T5–6: Giải đề thi đạt 7.0+.' },
+    { id: 3, type: 'note', x: 190, y: 270, color: '#d1fae5', title: 'Đích Đến: Giảng Dạy', body: 'Xây dựng giáo án, luyện truyền đạt và tạo nguồn thu nhập độc lập.' }
+  ],
+  boardLinks: [
+    { from: 1, to: 3 },
+    { from: 2, to: 3 }
+  ],
+  noti: { time: "20:30", msg: "Dành 2 phút đánh dấu Xây dựng kế hoạch hôm nay!", active: false }
+};
+
+var db;
+try {
+  var raw = localStorage.getItem('xaydung_kehoach_v6');
+  db = raw ? JSON.parse(raw) : JSON.parse(JSON.stringify(DEFAULT_DB));
+} catch (e) {
+  db = JSON.parse(JSON.stringify(DEFAULT_DB));
+}
+if (!db.journals) db.journals = {};
+if (!db.boardLinks) db.boardLinks = [];
+if (!db.monthlyCost) db.monthlyCost = 6;
+if (!db.theme) db.theme = "light";
+
+var viewDate = new Date();
+var todayIso = getLocalIso(new Date());
+var selectedIso = todayIso;
+var currentMood = '😌 Bình an';
+var currentPlanSub = 'tree';
+
+var wbScale = 0.65, wbPanX = 16, wbPanY = 16, wbTopZ = 10;
+var connectMode = false, connectSrcId = null;
+var rafLinkId = null;
+
+function refreshIcons() {
+  if (window.lucide && typeof window.lucide.createIcons === 'function') {
+    window.lucide.createIcons();
+  }
+}
+
+function esc(s) {
+  return String(s == null ? '' : s)
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
+function getLocalIso(d) {
+  return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+}
+function mKeyOf(d) {
+  return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0');
+}
+
+var toastTimer = null;
+function showToast(msg) {
+  var t = document.getElementById('toast');
+  t.innerText = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function() { t.classList.remove('show'); }, 1900);
+}
+
+function saveDB() {
+  try { localStorage.setItem('xaydung_kehoach_v6', JSON.stringify(db)); }
+  catch (e) { showToast("Bộ nhớ đầy, hãy xóa bớt ảnh cũ!"); }
+  updateGlobalStats();
+}
+
+/* THEME */
+function applyTheme(t) {
+  db.theme = t;
+  document.documentElement.setAttribute('data-theme', t);
+  var btn = document.getElementById('theme-toggle');
+  if (btn) {
+    var iconName = t === 'dark' ? 'moon' : (t === 'warm' ? 'book-open' : 'sun');
+    btn.innerHTML = '<i data-lucide="' + iconName + '" class="ic-sm"></i>';
+  }
+  ['light','warm','dark'].forEach(function(k) {
+    var el = document.getElementById('th-' + k);
+    if (el) el.classList.toggle('active', k === t);
+  });
+  refreshIcons();
+}
+function setTheme(t) {
+  applyTheme(t);
+  saveDB();
+  if (document.getElementById('view-analytics').classList.contains('active')) renderAnalytics();
+  if (document.getElementById('view-board').classList.contains('active')) drawConnectors();
+  showToast("Đã chuyển giao diện " + (t === 'dark' ? 'Tối' : (t === 'warm' ? 'Vàng ấm' : 'Sáng')));
+}
+function cycleTheme() {
+  var order = ['light', 'warm', 'dark'];
+  setTheme(order[(order.indexOf(db.theme) + 1) % order.length]);
+}
+
+/* NAVIGATION */
+function goTab(id, btn) {
+  var views = document.querySelectorAll('.view'), navs = document.querySelectorAll('.nav-item');
+  for (var i = 0; i < views.length; i++) views[i].classList.remove('active');
+  for (var j = 0; j < navs.length; j++) navs[j].classList.remove('active');
+  document.getElementById('view-' + id).classList.add('active');
+  if (btn) btn.classList.add('active');
+  if (id === 'today') renderToday();
+  if (id === 'plan') {
+    if (currentPlanSub === 'tree') renderGoals();
+    else renderUnifiedCalendar();
+  }
+  if (id === 'board') { renderBoard(); applyBoardTransform(false); }
+  if (id === 'analytics') requestAnimationFrame(renderAnalytics);
+}
+
+function switchPlanSub(sub) {
+  currentPlanSub = sub;
+  document.getElementById('seg-tree').classList.toggle('active', sub === 'tree');
+  document.getElementById('seg-cal').classList.toggle('active', sub === 'cal');
+  document.getElementById('plan-sub-tree').style.display = sub === 'tree' ? 'block' : 'none';
+  document.getElementById('plan-sub-cal').style.display = sub === 'cal' ? 'block' : 'none';
+  if (sub === 'tree') renderGoals();
+  else renderUnifiedCalendar();
+}
+
+/* STATS */
+function habitPct(h, mk) {
+  var c = 0, keys = Object.keys(h.logs || {});
+  for (var i = 0; i < keys.length; i++) if (keys[i].indexOf(mk) === 0 && h.logs[keys[i]]) c++;
+  return Math.min(100, Math.round((c / (h.targetDays || 25)) * 100));
+}
+function monthGoalPct(mid, mk) {
+  var hs = db.habits.filter(function(h){ return h.monthGoalId == mid; });
+  if (!hs.length) return 0;
+  var s = 0; hs.forEach(function(h){ s += habitPct(h, mk); });
+  return Math.round(s / hs.length);
+}
+function yearGoalPct(yid, mk) {
+  var ms = db.monthGoals.filter(function(m){ return m.yearId == yid; });
+  if (!ms.length) return 0;
+  var s = 0; ms.forEach(function(m){ s += monthGoalPct(m.id, mk); });
+  return Math.round(s / ms.length);
+}
+
+function updateGlobalStats() {
+  var mk = mKeyOf(new Date());
+  var yrP = db.yearGoals.length ? Math.round(db.yearGoals.reduce(function(a,y){ return a + yearGoalPct(y.id, mk); }, 0) / db.yearGoals.length) : 0;
+  var saved = db.ledger.reduce(function(s,x){ return s + Number(x.amount); }, 0);
+  var finP = Math.min(100, Math.round((saved / (db.finTarget || 1)) * 100));
+  var totalP = Math.round(yrP * 0.5 + finP * 0.5);
+  var runway = db.monthlyCost > 0 ? (saved / db.monthlyCost) : 0;
+
+  var streak = 0, d = new Date();
+  for (var i = 0; i < 365; i++) {
+    var iso = getLocalIso(d);
+    if (db.habits.some(function(h){ return h.logs && h.logs[iso]; })) { streak++; d.setDate(d.getDate() - 1); }
+    else if (i === 0) d.setDate(d.getDate() - 1);
+    else break;
+  }
+  var sp = document.getElementById('header-streak');
+  if (sp) sp.innerHTML = '<i data-lucide="flame" class="ic-xs"></i><span>' + streak + ' ngày</span>';
+  return { totalP: totalP, yrP: yrP, finP: finP, saved: saved, runway: runway };
+}
+
+/* TAB 1: TODAY */
+function renderToday() {
+  var st = updateGlobalStats();
+  var now = new Date();
+  var daysVN = ['Chủ Nhật','Thứ 2','Thứ 3','Thứ 4','Thứ 5','Thứ 6','Thứ 7'];
+  document.getElementById('today-date-str').innerText = daysVN[now.getDay()] + ', ' + now.getDate() + '/' + (now.getMonth()+1) + '/' + now.getFullYear();
+  document.getElementById('hero-runway').innerText = st.runway.toFixed(1) + ' tháng';
+
+  var total = db.habits.length, done = 0;
+  db.habits.forEach(function(h){ if (h.logs && h.logs[todayIso]) done++; });
+  var pct = total ? Math.round((done / total) * 100) : 0;
+  document.getElementById('today-pct').innerText = pct + '%';
+  document.getElementById('today-done-count').innerText = done + '/' + total + ' đầu việc hôm nay';
+  var bar = document.getElementById('today-bar');
+  bar.style.width = pct + '%';
+  bar.style.background = pct === 100 ? '#34d399' : '#fff';
+
+  var slots = [
+    { key: 'noon', icon: 'sun', title: 'Giờ nghỉ trưa (11h30 – 13h45)' },
+    { key: 'evening', icon: 'moon', title: 'Buổi tối' },
+    { key: 'any', icon: 'sparkles', title: 'Linh hoạt trong ngày' }
+  ];
+  var mk = mKeyOf(now);
+  var html = '';
+  slots.forEach(function(sl) {
+    var list = db.habits.filter(function(h){ return (h.slot || 'any') === sl.key; });
+    if (!list.length) return;
+    var slDone = list.filter(function(h){ return h.logs && h.logs[todayIso]; }).length;
+    html += '<div class="slot-header"><span class="slot-label"><i data-lucide="' + sl.icon + '" class="ic-xs"></i> ' + sl.title + '</span>' +
+      '<span class="slot-badge' + (slDone === list.length ? ' all-done' : '') + '">' + slDone + '/' + list.length + '</span></div>';
+    list.forEach(function(h) {
+      var checked = h.logs && h.logs[todayIso];
+      var mg = db.monthGoals.find(function(x){ return x.id == h.monthGoalId; });
+      html += '<div class="task-row' + (checked ? ' checked' : '') + '" onclick="toggleTodayHabit(' + h.id + ')">' +
+        '<div class="task-left">' +
+          '<div class="chk-box">' + (checked ? '<i data-lucide="check" class="ic-xs"></i>' : '') + '</div>' +
+          '<div style="min-width:0;flex:1;"><div class="task-name">' + esc(h.name) + '</div>' +
+          '<div class="task-meta"><i data-lucide="link-2" class="ic-xs"></i> ' + esc(mg ? mg.title : 'Chưa gắn') + ' • Tháng: ' + habitPct(h, mk) + '%</div></div>' +
+        '</div>' +
+        '<div class="task-acts">' +
+          '<button type="button" class="ico-btn" onclick="event.stopPropagation();openHabitModal(' + h.id + ')"><i data-lucide="pencil" class="ic-xs"></i></button>' +
+          '<button type="button" class="ico-btn btn-danger" onclick="event.stopPropagation();delHabit(' + h.id + ')"><i data-lucide="trash-2" class="ic-xs"></i></button>' +
+        '</div>' +
+      '</div>';
+    });
+  });
+  if (!html) html = '<div class="card" style="text-align:center;color:var(--muted);font-size:13px;">Chưa có đầu việc nào. Bấm "+ Đầu việc" để thêm.</div>';
+  document.getElementById('today-slots-container').innerHTML = html;
+
+  var todayJ = db.journals[todayIso];
+  if (todayJ) {
+    document.getElementById('journal-input').value = todayJ.text || '';
+    if (todayJ.mood) {
+      currentMood = todayJ.mood;
+      document.querySelectorAll('.mood-pill').forEach(function(el) {
+        el.classList.toggle('active', el.getAttribute('data-mood') === currentMood);
+      });
+    }
+  }
+  var jKeys = Object.keys(db.journals).sort().reverse().slice(0, 3);
+  document.getElementById('recent-journals').innerHTML = jKeys.map(function(k) {
+    var j = db.journals[k], p = k.split('-');
+    return '<div class="journal-entry"><div style="display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin-bottom:3px;"><b>' + esc(j.mood) + '</b><span>' + p[2] + '/' + p[1] + '</span></div><div>' + esc(j.text) + '</div></div>';
+  }).join('');
+  refreshIcons();
+}
+
+function toggleTodayHabit(hid) {
+  var h = db.habits.find(function(x){ return x.id === hid; });
+  if (h) {
+    if (!h.logs) h.logs = {};
+    h.logs[todayIso] = !h.logs[todayIso];
+    saveDB();
+    renderToday();
+    showToast(h.logs[todayIso] ? "Đã hoàn thành đầu việc!" : "Đã bỏ đánh dấu");
+  }
+}
+
+function pickMood(m, el) {
+  currentMood = m;
+  document.querySelectorAll('.mood-pill').forEach(function(p){ p.classList.remove('active'); });
+  if (el) el.classList.add('active');
+}
+
+function saveJournal() {
+  var txt = document.getElementById('journal-input').value.trim();
+  if (!txt) return showToast("Hãy viết vài chữ trước khi lưu");
+  db.journals[todayIso] = { mood: currentMood, text: txt };
+  saveDB();
+  renderToday();
+  showToast("Đã lưu ghi chú tâm trạng!");
+}
+
+/* TAB 2A: GOAL TREE */
+function pillarClass(p) {
+  if (p === 'Tài chính') return 't-fin';
+  if (p === 'Tâm thức') return 't-mind';
+  if (p === 'Tự do') return 't-free';
+  return 't-yr';
+}
+
+function renderGoals() {
+  updateGlobalStats();
+  document.getElementById('v5y-display').innerText = db.vision5Y;
+  var mk = mKeyOf(new Date());
+  document.getElementById('linked-tree').innerHTML = db.yearGoals.map(function(yg) {
+    var yp = yearGoalPct(yg.id, mk);
+    var ms = db.monthGoals.filter(function(m){ return m.yearId == yg.id; });
+    return '<div class="y-item">' +
+      '<div class="y-head">' +
+        '<span class="tag ' + pillarClass(yg.pillar) + '">' + esc(yg.pillar || 'Năm') + ' • ' + yp + '%</span>' +
+        '<div style="font-size:13.5px;font-weight:800;flex:1;">' + esc(yg.title) + '</div>' +
+        '<button type="button" class="ico-btn" onclick="openGoalModal(\'year\',' + yg.id + ')"><i data-lucide="pencil" class="ic-xs"></i></button>' +
+        '<button type="button" class="ico-btn btn-danger" onclick="delYG(' + yg.id + ')"><i data-lucide="trash-2" class="ic-xs"></i></button>' +
+      '</div>' +
+      '<div class="p-track" style="margin-top:8px;"><div class="p-fill" style="background:var(--primary);width:' + yp + '%"></div></div>' +
+      '<div class="m-list">' +
+        ms.map(function(mg) {
+          var mp = monthGoalPct(mg.id, mk);
+          var hs = db.habits.filter(function(h){ return h.monthGoalId == mg.id; });
+          return '<div class="m-row">' +
+            '<div class="m-row-top"><span class="inline-ic"><i data-lucide="calendar-days" class="ic-xs" style="color:var(--primary);"></i> ' + esc(mg.title) + '</span>' +
+            '<span class="inline-ic" style="color:var(--primary);white-space:nowrap;">' + mp + '% ' +
+            '<button type="button" class="ico-btn" style="width:24px;height:24px;" onclick="openGoalModal(\'month\',' + mg.id + ')"><i data-lucide="pencil" class="ic-xs"></i></button>' +
+            '<button type="button" class="ico-btn btn-danger" style="width:24px;height:24px;" onclick="delMG(' + mg.id + ')"><i data-lucide="x" class="ic-xs"></i></button></span></div>' +
+            '<div class="d-tags">' + hs.map(function(h){ return '<span class="d-chip"><i data-lucide="zap" class="ic-xs"></i> ' + esc(h.name) + ' (' + habitPct(h, mk) + '%)</span>'; }).join('') + '</div>' +
+          '</div>';
+        }).join('') +
+      '</div>' +
+    '</div>';
+  }).join('');
+  refreshIcons();
+}
+
+/* TAB 2B: CALENDAR */
+function changeMonth(d) { viewDate.setMonth(viewDate.getMonth() + d); renderUnifiedCalendar(); }
+function selectDay(iso) { selectedIso = iso; renderUnifiedCalendar(); }
+
+function renderUnifiedCalendar() {
+  var y = viewDate.getFullYear(), m = viewDate.getMonth(), mk = mKeyOf(viewDate);
+  document.getElementById('hb-month-title').innerText = 'Tháng ' + (m + 1) + ' / ' + y;
+  var first = new Date(y, m, 1).getDay(), offset = first === 0 ? 6 : first - 1;
+  var days = new Date(y, m + 1, 0).getDate();
+  var dows = ['T2','T3','T4','T5','T6','T7','CN'];
+
+  var html = dows.map(function(w){ return '<div class="cal-dow">' + w + '</div>'; }).join('');
+  for (var i = 0; i < offset; i++) html += '<div class="cal-cell empty"></div>';
+  var totalH = db.habits.length || 1;
+  for (var d = 1; d <= days; d++) {
+    var iso = mk + '-' + String(d).padStart(2, '0');
+    var cnt = 0;
+    db.habits.forEach(function(h){ if (h.logs && h.logs[iso]) cnt++; });
+    var r = cnt / totalH;
+    var lv = cnt === 0 ? '' : (r < 0.5 ? ' lv1' : (r < 1 ? ' lv2' : ' lv3'));
+    var sel = iso === selectedIso ? ' selected' : '';
+    var isToday = iso === todayIso ? ' today-mark' : '';
+    var dot = db.journals[iso] ? '<span class="cal-dot"></span>' : '';
+    html += '<div class="cal-cell' + lv + sel + isToday + '" onclick="selectDay(\'' + iso + '\')">' + d + dot + '</div>';
+  }
+  document.getElementById('unified-cal').innerHTML = html;
+
+  var p = selectedIso.split('-');
+  document.getElementById('selected-day-title').innerHTML = '<i data-lucide="check-circle-2" style="color:var(--emerald);"></i> Ngày ' + p[2] + '/' + p[1] + '/' + p[0];
+  document.getElementById('day-checklist').innerHTML = db.habits.map(function(h) {
+    var checked = h.logs && h.logs[selectedIso];
+    return '<div class="task-row' + (checked ? ' checked' : '') + '" onclick="toggleCalDay(' + h.id + ')">' +
+      '<div class="task-left"><div class="chk-box">' + (checked ? '<i data-lucide="check" class="ic-xs"></i>' : '') + '</div>' +
+      '<div class="task-name">' + esc(h.name) + '</div></div>' +
+    '</div>';
+  }).join('');
+
+  var j = db.journals[selectedIso];
+  document.getElementById('day-journal-view').innerHTML = j ?
+    '<div class="journal-entry"><b>' + esc(j.mood) + ':</b> ' + esc(j.text) + '</div>' : '';
+  refreshIcons();
+}
+
+function toggleCalDay(hid) {
+  var h = db.habits.find(function(x){ return x.id === hid; });
+  if (h) { if (!h.logs) h.logs = {}; h.logs[selectedIso] = !h.logs[selectedIso]; saveDB(); renderUnifiedCalendar(); }
+}
+
+/* TAB 3: WHITEBOARD */
+function applyBoardTransform(animate) {
+  var w = document.getElementById('wb-world');
+  if (!w) return;
+  w.classList.toggle('smooth', !!animate);
+  w.style.transform = 'translate3d(' + wbPanX + 'px,' + wbPanY + 'px,0) scale(' + wbScale + ')';
+  var lbl = document.getElementById('zoom-label');
+  if (lbl) lbl.innerText = Math.round(wbScale * 100) + '%';
+}
+
+function zoomBoard(delta) {
+  var st = document.getElementById('wb-stage');
+  var cx = st ? st.clientWidth / 2 : 180;
+  var cy = st ? st.clientHeight / 2 : 220;
+  var newScale = Math.max(0.3, Math.min(1.6, wbScale + delta));
+  var wx = (cx - wbPanX) / wbScale;
+  var wy = (cy - wbPanY) / wbScale;
+  wbScale = newScale;
+  wbPanX = cx - wx * newScale;
+  wbPanY = cy - wy * newScale;
+  applyBoardTransform(true);
+}
+
+function fitBoard() {
+  var st = document.getElementById('wb-stage');
+  var sw = st ? st.clientWidth : 360;
+  var sh = st ? st.clientHeight : 450;
+  if (!db.boardItems.length) {
+    wbScale = 0.7; wbPanX = 16; wbPanY = 16;
+    return applyBoardTransform(true);
+  }
+  var minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+  db.boardItems.forEach(function(it) {
+    var el = document.getElementById('wb-el-' + it.id);
+    var w = el ? el.offsetWidth : 240;
+    var h = el ? el.offsetHeight : 160;
+    if (it.x < minX) minX = it.x;
+    if (it.y < minY) minY = it.y;
+    if (it.x + w > maxX) maxX = it.x + w;
+    if (it.y + h > maxY) maxY = it.y + h;
+  });
+  var pad = 40;
+  var bw = Math.max(260, (maxX - minX) + pad * 2);
+  var bh = Math.max(260, (maxY - minY) + pad * 2);
+  wbScale = Math.max(0.35, Math.min(1.0, Math.min(sw / bw, sh / bh)));
+  wbPanX = (sw - (maxX - minX) * wbScale) / 2 - minX * wbScale;
+  wbPanY = (sh - (maxY - minY) * wbScale) / 2 - minY * wbScale;
+  applyBoardTransform(true);
+}
+
+function toggleConnectMode() {
+  connectMode = !connectMode;
+  connectSrcId = null;
+  document.getElementById('btn-connect').classList.toggle('btn-primary', connectMode);
+  document.getElementById('connect-hint').classList.toggle('show', connectMode);
+  renderBoard();
+}
+
+function handleConnectTap(id) {
+  if (!connectSrcId) {
+    connectSrcId = id;
+    renderBoard();
+    showToast("Đã chọn thẻ 1, chạm thẻ 2 để nối");
+  } else if (connectSrcId === id) {
+    connectSrcId = null;
+    renderBoard();
+  } else {
+    var existsIdx = -1;
+    for (var i = 0; i < db.boardLinks.length; i++) {
+      var l = db.boardLinks[i];
+      if ((l.from === connectSrcId && l.to === id) || (l.from === id && l.to === connectSrcId)) { existsIdx = i; break; }
+    }
+    if (existsIdx !== -1) {
+      db.boardLinks.splice(existsIdx, 1);
+      showToast("Đã gỡ đường nối");
+    } else {
+      db.boardLinks.push({ from: connectSrcId, to: id });
+      showToast("Đã nối 2 thẻ!");
+    }
+    connectSrcId = null;
+    saveDB();
+    renderBoard();
+  }
+}
+
+function scheduleConnectors() {
+  if (rafLinkId) return;
+  rafLinkId = requestAnimationFrame(function() {
+    rafLinkId = null;
+    drawConnectors();
+  });
+}
+
+function drawConnectors() {
+  var svg = document.getElementById('wb-svg');
+  if (!svg) return;
+  var col = getCssVar('--primary') || '#4f46e5';
+  var paths = '<defs><marker id="arr" markerWidth="10" markerHeight="10" refX="8" refY="3.5" orient="auto"><path d="M0,0 L0,7 L9,3.5 z" fill="' + col + '"/></marker></defs>';
+  db.boardLinks.forEach(function(lk) {
+    var a = db.boardItems.find(function(x){ return x.id === lk.from; });
+    var b = db.boardItems.find(function(x){ return x.id === lk.to; });
+    if (!a || !b) return;
+    var elA = document.getElementById('wb-el-' + a.id);
+    var elB = document.getElementById('wb-el-' + b.id);
+    var wA = elA ? elA.offsetWidth : 240, hA = elA ? elA.offsetHeight : 150;
+    var wB = elB ? elB.offsetWidth : 240, hB = elB ? elB.offsetHeight : 150;
+    var x1 = a.x + wA / 2, y1 = a.y + hA / 2;
+    var x2 = b.x + wB / 2, y2 = b.y + hB / 2;
+    var mx = (x1 + x2) / 2, my = (y1 + y2) / 2 - 36;
+    paths += '<path d="M' + x1 + ',' + y1 + ' Q' + mx + ',' + my + ' ' + x2 + ',' + y2 + '" fill="none" stroke="' + col + '" stroke-width="3" stroke-dasharray="7,5" stroke-linecap="round" marker-end="url(#arr)"/>';
+  });
+  svg.innerHTML = paths;
+}
+
+(function initBoardGestures() {
+  var stage = document.getElementById('wb-stage');
+  var ptrs = new Map();
+  var panStartX = 0, panStartY = 0, panOrigX = 0, panOrigY = 0;
+  var pinchStartDist = 0, pinchStartScale = 1, pinchMidX = 0, pinchMidY = 0, pinchOrigX = 0, pinchOrigY = 0;
+
+  function getTwoPts() {
+    var arr = Array.from(ptrs.values());
+    return [arr[0], arr[1]];
+  }
+  function getDist(p1, p2) {
+    return Math.hypot(p1.clientX - p2.clientX, p1.clientY - p2.clientY);
+  }
+
+  stage.addEventListener('pointerdown', function(e) {
+    var isBg = (e.target === stage || e.target.id === 'wb-world' || e.target.id === 'wb-items' || e.target.id === 'wb-svg');
+    if (!isBg && ptrs.size === 0) return;
+    ptrs.set(e.pointerId, e);
+    try { stage.setPointerCapture(e.pointerId); } catch(err) {}
+    if (ptrs.size === 1) {
+      stage.classList.add('panning');
+      panStartX = e.clientX; panStartY = e.clientY;
+      panOrigX = wbPanX; panOrigY = wbPanY;
+    } else if (ptrs.size === 2) {
+      stage.classList.remove('panning');
+      var pts = getTwoPts();
+      var rect = stage.getBoundingClientRect();
+      pinchStartDist = Math.max(10, getDist(pts[0], pts[1]));
+      pinchStartScale = wbScale;
+      pinchMidX = (pts[0].clientX + pts[1].clientX) / 2 - rect.left;
+      pinchMidY = (pts[0].clientY + pts[1].clientY) / 2 - rect.top;
+      pinchOrigX = wbPanX; pinchOrigY = wbPanY;
+    }
+  });
+
+  stage.addEventListener('pointermove', function(e) {
+    if (!ptrs.has(e.pointerId)) return;
+    ptrs.set(e.pointerId, e);
+    if (ptrs.size === 2) {
+      var pts = getTwoPts();
+      var rect = stage.getBoundingClientRect();
+      var curDist = getDist(pts[0], pts[1]);
+      var curMidX = (pts[0].clientX + pts[1].clientX) / 2 - rect.left;
+      var curMidY = (pts[0].clientY + pts[1].clientY) / 2 - rect.top;
+      var newScale = Math.max(0.3, Math.min(1.6, pinchStartScale * (curDist / pinchStartDist)));
+      var wx = (pinchMidX - pinchOrigX) / pinchStartScale;
+      var wy = (pinchMidY - pinchOrigY) / pinchStartScale;
+      wbScale = newScale;
+      wbPanX = curMidX - wx * newScale;
+      wbPanY = curMidY - wy * newScale;
+      applyBoardTransform(false);
+    } else if (ptrs.size === 1) {
+      wbPanX = panOrigX + (e.clientX - panStartX);
+      wbPanY = panOrigY + (e.clientY - panStartY);
+      applyBoardTransform(false);
+    }
+  });
+
+  function endPtr(e) {
+    if (!ptrs.has(e.pointerId)) return;
+    ptrs.delete(e.pointerId);
+    if (ptrs.size === 1) {
+      var rem = Array.from(ptrs.values())[0];
+      panStartX = rem.clientX; panStartY = rem.clientY;
+      panOrigX = wbPanX; panOrigY = wbPanY;
+    } else if (ptrs.size === 0) {
+      stage.classList.remove('panning');
+    }
+  }
+  stage.addEventListener('pointerup', endPtr);
+  stage.addEventListener('pointercancel', endPtr);
+
+  stage.addEventListener('wheel', function(e) {
+    e.preventDefault();
+    var rect = stage.getBoundingClientRect();
+    var mx = e.clientX - rect.left, my = e.clientY - rect.top;
+    var factor = e.deltaY < 0 ? 1.09 : 0.91;
+    var newScale = Math.max(0.3, Math.min(1.6, wbScale * factor));
+    var wx = (mx - wbPanX) / wbScale, wy = (my - wbPanY) / wbScale;
+    wbScale = newScale;
+    wbPanX = mx - wx * newScale;
+    wbPanY = my - wy * newScale;
+    applyBoardTransform(false);
+  }, { passive: false });
+})();
+
+function autoGrow(ta) {
+  ta.style.height = 'auto';
+  ta.style.height = Math.max(76, ta.scrollHeight) + 'px';
+}
+
+function renderBoard() {
+  var wrap = document.getElementById('wb-items');
+  wrap.innerHTML = '';
+  db.boardItems.forEach(function(item) {
+    var el = document.createElement('div');
+    el.id = 'wb-el-' + item.id;
+    el.style.left = item.x + 'px';
+    el.style.top = item.y + 'px';
+    var isSrc = connectMode && connectSrcId === item.id;
+
+    if (item.type === 'note') {
+      el.className = 'wb-note' + (isSrc ? ' connect-src' : '');
+      el.style.background = item.color || '#fef3c7';
+
+      var handle = document.createElement('div');
+      handle.className = 'wb-handle';
+      handle.innerHTML = '<div class="wb-grip"><i data-lucide="grip-horizontal" class="ic-xs"></i> Kéo thả</div>' +
+        '<div class="wb-handle-acts">' +
+          '<button type="button" class="wb-mini-btn" title="Đổi màu"><i data-lucide="palette" class="ic-xs"></i></button>' +
+          '<button type="button" class="wb-mini-btn del" title="Xóa"><i data-lucide="x" class="ic-xs"></i></button>' +
+        '</div>';
+      handle.querySelectorAll('button')[0].onclick = function(ev) { ev.stopPropagation(); cycleNoteColor(item.id); };
+      handle.querySelectorAll('button')[1].onclick = function(ev) { ev.stopPropagation(); delBoard(item.id); };
+
+      var content = document.createElement('div');
+      content.className = 'wb-note-content';
+
+      var titleInp = document.createElement('input');
+      titleInp.className = 'wb-title';
+      titleInp.placeholder = 'Tiêu đề...';
+      titleInp.value = item.title || '';
+      titleInp.oninput = function() { editBoard(item.id, 'title', this.value); };
+
+      var bodyTa = document.createElement('textarea');
+      bodyTa.className = 'wb-body';
+      bodyTa.placeholder = 'Viết ý tưởng...';
+      bodyTa.value = item.body || '';
+      bodyTa.oninput = function() { autoGrow(this); editBoard(item.id, 'body', this.value); scheduleConnectors(); };
+
+      content.appendChild(titleInp);
+      content.appendChild(bodyTa);
+      el.appendChild(handle);
+      el.appendChild(content);
+      wrap.appendChild(el);
+      autoGrow(bodyTa);
+
+      if (connectMode) {
+        el.onclick = function(e) { if (e.target.closest('button')) return; e.stopPropagation(); handleConnectTap(item.id); };
+      } else {
+        attachNoteDrag(handle, el, item);
+      }
+    } else {
+      el.className = 'wb-img' + (isSrc ? ' connect-src' : '');
+
+      var handleImg = document.createElement('div');
+      handleImg.className = 'wb-handle';
+      handleImg.innerHTML = '<div class="wb-grip"><i data-lucide="grip-horizontal" class="ic-xs"></i> Ảnh mục tiêu</div>' +
+        '<div class="wb-handle-acts"><button type="button" class="wb-mini-btn del" title="Xóa"><i data-lucide="x" class="ic-xs"></i></button></div>';
+      handleImg.querySelector('button').onclick = function(ev) { ev.stopPropagation(); delBoard(item.id); };
+
+      var imgEl = document.createElement('img');
+      imgEl.src = item.src;
+      imgEl.onload = scheduleConnectors;
+
+      var capInp = document.createElement('input');
+      capInp.className = 'wb-cap';
+      capInp.placeholder = 'Chú thích...';
+      capInp.value = item.caption || '';
+      capInp.oninput = function() { editBoard(item.id, 'caption', this.value); };
+
+      el.appendChild(handleImg);
+      el.appendChild(imgEl);
+      el.appendChild(capInp);
+      wrap.appendChild(el);
+
+      if (connectMode) {
+        el.onclick = function(e) { if (e.target.closest('button')) return; e.stopPropagation(); handleConnectTap(item.id); };
+      } else {
+        attachNoteDrag(handleImg, el, item);
+      }
+    }
+  });
+  refreshIcons();
+  requestAnimationFrame(drawConnectors);
+}
+
+function attachNoteDrag(handle, el, item) {
+  var dragging = false, sx = 0, sy = 0, ox = 0, oy = 0, activePid = null;
+
+  handle.addEventListener('pointerdown', function(e) {
+    if (connectMode || e.target.closest('button')) return;
+    e.stopPropagation();
+    dragging = true;
+    activePid = e.pointerId;
+    sx = e.clientX; sy = e.clientY;
+    ox = item.x; oy = item.y;
+    el.style.zIndex = ++wbTopZ;
+    el.classList.add('dragging');
+    try { handle.setPointerCapture(e.pointerId); } catch(err) {}
+  });
+
+  handle.addEventListener('pointermove', function(e) {
+    if (!dragging || e.pointerId !== activePid) return;
+    e.stopPropagation();
+    var maxX = 1800 - (el.offsetWidth || 240);
+    var maxY = 1300 - (el.offsetHeight || 150);
+    item.x = Math.max(0, Math.min(maxX, ox + (e.clientX - sx) / wbScale));
+    item.y = Math.max(0, Math.min(maxY, oy + (e.clientY - sy) / wbScale));
+    el.style.left = item.x + 'px';
+    el.style.top = item.y + 'px';
+    scheduleConnectors();
+  });
+
+  function stopDrag(e) {
+    if (!dragging || e.pointerId !== activePid) return;
+    dragging = false;
+    activePid = null;
+    el.classList.remove('dragging');
+    try { handle.releasePointerCapture(e.pointerId); } catch(err) {}
+    saveDB();
+  }
+  handle.addEventListener('pointerup', stopDrag);
+  handle.addEventListener('pointercancel', stopDrag);
+}
+
+function addNote(color) {
+  var st = document.getElementById('wb-stage');
+  var cx = st ? (st.clientWidth / 2 - wbPanX) / wbScale - 120 : 60;
+  var cy = st ? (st.clientHeight / 2 - wbPanY) / wbScale - 80 : 60;
+  var jitter = (db.boardItems.length % 5) * 18;
+  db.boardItems.push({
+    id: Date.now(), type: 'note',
+    x: Math.max(20, Math.min(1500, cx + jitter)),
+    y: Math.max(20, Math.min(1100, cy + jitter)),
+    color: color, title: 'Ghi chú mới', body: ''
+  });
+  saveDB(); renderBoard(); showToast("Đã thêm ghi chú");
+}
+function cycleNoteColor(id) {
+  var it = db.boardItems.find(function(x){ return x.id === id; });
+  if (!it) return;
+  var idx = NOTE_COLORS.indexOf(it.color);
+  it.color = NOTE_COLORS[(idx + 1) % NOTE_COLORS.length];
+  saveDB(); renderBoard();
+}
+function editBoard(id, key, val) {
+  var it = db.boardItems.find(function(x){ return x.id === id; });
+  if (it) { it[key] = val; saveDB(); }
+}
+function delBoard(id) {
+  db.boardItems = db.boardItems.filter(function(x){ return x.id !== id; });
+  db.boardLinks = db.boardLinks.filter(function(l){ return l.from !== id && l.to !== id; });
+  saveDB(); renderBoard(); showToast("Đã xóa thẻ");
+}
+function handleImageUpload(e) {
+  var f = e.target.files[0]; if (!f) return;
+  var r = new FileReader();
+  r.onload = function(ev) {
+    var img = new Image();
+    img.onload = function() {
+      var c = document.createElement('canvas'), scale = Math.min(1, 480 / img.width);
+      c.width = img.width * scale; c.height = img.height * scale;
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      var st = document.getElementById('wb-stage');
+      var cx = st ? Math.max(20, (st.clientWidth / 2 - wbPanX) / wbScale - 120) : 60;
+      var cy = st ? Math.max(20, (st.clientHeight / 2 - wbPanY) / wbScale - 90) : 60;
+      db.boardItems.push({ id: Date.now(), type: 'image', x: cx, y: cy, src: c.toDataURL('image/jpeg', 0.74), caption: 'Hình ảnh mục tiêu' });
+      saveDB(); renderBoard(); showToast("Đã dán ảnh lên bảng!");
+    };
+    img.src = ev.target.result;
+  };
+  r.readAsDataURL(f); e.target.value = '';
+}
+
+/* TAB 4: ANALYTICS */
+function getCssVar(name) { return getComputedStyle(document.documentElement).getPropertyValue(name).trim(); }
+function prepCanvas(id) {
+  var c = document.getElementById(id), ctx = c.getContext('2d');
+  var w = c.offsetWidth || 300, h = 210, dpr = Math.min(window.devicePixelRatio || 2, 3);
+  c.width = w * dpr; c.height = h * dpr;
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, w, h);
+  return { ctx: ctx, w: w, h: h };
+}
+
+function renderAnalytics() {
+  var st = updateGlobalStats(), mk = mKeyOf(new Date());
+  var gridCol = getCssVar('--chart-grid'), txtCol = getCssVar('--chart-text'), priCol = getCssVar('--primary'), emCol = getCssVar('--emerald');
+
+  document.getElementById('runway-months').innerText = st.runway.toFixed(1) + ' tháng sống độc lập';
+  document.getElementById('runway-desc').innerText = 'Dựa trên chi phí tối thiểu ' + db.monthlyCost + ' triệu/tháng';
+  document.getElementById('fin-saved').innerText = st.saved.toFixed(1) + ' Tr';
+  document.getElementById('fin-target').innerText = db.finTarget + ' Tr';
+  document.getElementById('fin-pct').innerText = st.finP + '%';
+
+  var d1 = prepCanvas('cDonut'), ctx1 = d1.ctx, cx = d1.w/2, cy = d1.h/2;
+  ctx1.lineWidth = 17; ctx1.strokeStyle = gridCol; ctx1.beginPath(); ctx1.arc(cx, cy, 64, 0, Math.PI*2); ctx1.stroke();
+  ctx1.strokeStyle = priCol; ctx1.lineCap = 'round';
+  ctx1.beginPath(); ctx1.arc(cx, cy, 64, -Math.PI/2, -Math.PI/2 + (st.totalP/100)*Math.PI*2); ctx1.stroke();
+  ctx1.fillStyle = txtCol; ctx1.font = '800 24px sans-serif'; ctx1.textAlign = 'center'; ctx1.fillText(st.totalP + '%', cx, cy + 8);
+
+  var d2 = prepCanvas('cRadar'), ctx2 = d2.ctx, rcx = d2.w/2, rcy = d2.h/2 + 2, rr = Math.min(58, d2.w * 0.22);
+  var pillars = ['Tài chính', 'Kỹ năng', 'Tâm thức', 'Tự do'];
+  var pVals = pillars.map(function(p) {
+    if (p === 'Tài chính') return st.finP;
+    var gs = db.yearGoals.filter(function(g){ return g.pillar === p; });
+    return gs.length ? Math.round(gs.reduce(function(a,g){ return a + yearGoalPct(g.id, mk); }, 0) / gs.length) : 25;
+  });
+  ctx2.strokeStyle = gridCol; ctx2.lineWidth = 1;
+  [0.5, 1].forEach(function(lv) {
+    ctx2.beginPath();
+    for (var i = 0; i < 4; i++) {
+      var ang = -Math.PI/2 + i*Math.PI/2, px = rcx+Math.cos(ang)*rr*lv, py = rcy+Math.sin(ang)*rr*lv;
+      if (i===0) ctx2.moveTo(px,py); else ctx2.lineTo(px,py);
+    }
+    ctx2.closePath(); ctx2.stroke();
+  });
+  ctx2.fillStyle = 'rgba(79,70,229,0.22)'; ctx2.strokeStyle = priCol; ctx2.lineWidth = 2.2; ctx2.beginPath();
+  pVals.forEach(function(v, i) {
+    var ang = -Math.PI/2 + i*Math.PI/2, dist = Math.max(15, v)/100*rr;
+    var px = rcx+Math.cos(ang)*dist, py = rcy+Math.sin(ang)*dist;
+    if (i===0) ctx2.moveTo(px,py); else ctx2.lineTo(px,py);
+  });
+  ctx2.closePath(); ctx2.fill(); ctx2.stroke();
+  ctx2.fillStyle = txtCol; ctx2.font = '700 11px sans-serif';
+  ctx2.textAlign = 'center'; ctx2.fillText('Tài chính', rcx, rcy - rr - 8);
+  ctx2.textAlign = 'left'; ctx2.fillText('Kỹ năng', rcx + rr + 8, rcy + 4);
+  ctx2.textAlign = 'center'; ctx2.fillText('Tâm thức', rcx, rcy + rr + 16);
+  ctx2.textAlign = 'right'; ctx2.fillText('Tự do', rcx - rr - 8, rcy + 4);
+
+  var d3 = prepCanvas('cBar'), ctx3 = d3.ctx, hs = db.habits.slice(0, 5);
+  if (hs.length) {
+    var slotW = (d3.w - 32) / hs.length;
+    var bw = Math.min(36, slotW - 14), cols = ['#059669','#4f46e5','#7c3aed','#d97706','#e11d48'];
+    hs.forEach(function(hb, i) {
+      var v = habitPct(hb, mk), bh = (v/100)*128, x = 16 + i*slotW + (slotW - bw)/2;
+      ctx3.fillStyle = gridCol; ctx3.beginPath(); ctx3.roundRect ? ctx3.roundRect(x, 30, bw, 128, 6) : ctx3.rect(x, 30, bw, 128); ctx3.fill();
+      ctx3.fillStyle = cols[i%cols.length]; ctx3.beginPath();
+      if (bh > 0) { ctx3.roundRect ? ctx3.roundRect(x, 30+(128-bh), bw, bh, 6) : ctx3.rect(x, 30+(128-bh), bw, bh); ctx3.fill(); }
+      ctx3.fillStyle = txtCol; ctx3.font = '700 10px sans-serif'; ctx3.textAlign = 'center';
+      ctx3.fillText(v + '%', x + bw/2, 21);
+      ctx3.fillText(hb.name.length > 8 ? hb.name.slice(0, 7) + '…' : hb.name, x + bw/2, 178);
+    });
+  }
+
+  var d4 = prepCanvas('cArea'), ctx4 = d4.ctx;
+  var sorted = db.ledger.slice().sort(function(a,b){ return a.month.localeCompare(b.month); });
+  document.getElementById('ledger-list').innerHTML = sorted.slice().reverse().map(function(x) {
+    return '<div class="ledger-item"><div><b>Tháng ' + esc(x.month) + '</b> <span style="color:var(--muted)">(' + esc(x.note||'') + ')</span></div>' +
+      '<div class="inline-ic"><b style="color:var(--emerald);">+' + x.amount + ' Tr</b><button type="button" class="ico-btn btn-danger" onclick="delLedger(' + x.id + ')"><i data-lucide="x" class="ic-xs"></i></button></div></div>';
+  }).join('');
+  if (sorted.length) {
+    var run = 0, pts = sorted.map(function(x){ run += Number(x.amount); return { l: x.month.slice(2), v: run }; });
+    var maxV = Math.max(db.finTarget, run, 10), step = (d4.w - 56) / Math.max(1, pts.length - 1);
+    ctx4.beginPath();
+    pts.forEach(function(p, i){ var px = pts.length===1?d4.w/2:28+i*step, py = 170-(p.v/maxV)*128; if(i===0)ctx4.moveTo(px,py);else ctx4.lineTo(px,py); });
+    ctx4.lineTo(pts.length===1?d4.w/2:28+(pts.length-1)*step, 170); ctx4.lineTo(pts.length===1?d4.w/2:28, 170); ctx4.closePath();
+    ctx4.fillStyle = 'rgba(16,185,129,0.18)'; ctx4.fill();
+    ctx4.strokeStyle = emCol; ctx4.lineWidth = 2.6; ctx4.beginPath();
+    pts.forEach(function(p, i){ var px = pts.length===1?d4.w/2:28+i*step, py = 170-(p.v/maxV)*128; if(i===0)ctx4.moveTo(px,py);else ctx4.lineTo(px,py); });
+    ctx4.stroke();
+    pts.forEach(function(p, i){
+      var px = pts.length===1?d4.w/2:28+i*step, py = 170-(p.v/maxV)*128;
+      ctx4.fillStyle = emCol; ctx4.beginPath(); ctx4.arc(px, py, 4, 0, Math.PI*2); ctx4.fill();
+      ctx4.fillStyle = txtCol; ctx4.font = '700 10px sans-serif'; ctx4.textAlign = 'center';
+      ctx4.fillText(p.v.toFixed(0) + 'T', px, py - 9);
+      ctx4.fillText(p.l, px, 190);
+    });
+  }
+  refreshIcons();
+}
+
+function addLedger() {
+  var m = document.getElementById('led-month').value, amt = parseFloat(document.getElementById('led-amt').value), note = document.getElementById('led-note').value.trim();
+  if (!m || isNaN(amt) || amt <= 0) return showToast("Nhập tháng và số tiền hợp lệ!");
+  db.ledger.push({ id: Date.now(), month: m, amount: amt, note: note });
+  document.getElementById('led-amt').value = ''; document.getElementById('led-note').value = '';
+  saveDB(); renderAnalytics(); showToast("Đã cộng +" + amt + " triệu vào quỹ!");
+}
+function delLedger(id) { if (confirm("Xóa khoản này?")) { db.ledger = db.ledger.filter(function(x){ return x.id !== id; }); saveDB(); renderAnalytics(); } }
+
+function openFinanceModal() {
+  document.getElementById('f-target-inp').value = db.finTarget;
+  document.getElementById('f-cost-inp').value = db.monthlyCost;
+  document.getElementById('finModal').classList.add('open');
+}
+function saveFinanceConfig() {
+  var t = parseFloat(document.getElementById('f-target-inp').value);
+  var c = parseFloat(document.getElementById('f-cost-inp').value);
+  if (!isNaN(t) && t > 0) db.finTarget = t;
+  if (!isNaN(c) && c > 0) db.monthlyCost = c;
+  saveDB(); closeModals(); renderAnalytics(); showToast("Đã cập nhật cấu hình quỹ");
+}
+
+/* MODALS */
+function openGoalModal(editLevel, editId) {
+  document.getElementById('g-parent').innerHTML = db.yearGoals.length
+    ? db.yearGoals.map(function(y){ return '<option value="'+y.id+'">'+esc(y.title)+'</option>'; }).join('')
+    : '<option value="">-- Chưa có mục tiêu năm --</option>';
+  document.getElementById('g-edit-id').value = editId || '';
+  if (editId && editLevel) {
+    document.getElementById('g-modal-title').innerText = 'Sửa Mục Tiêu';
+    document.getElementById('g-level').value = editLevel;
+    document.getElementById('g-level-wrap').style.display = 'none';
+    if (editLevel === 'year') {
+      var yg = db.yearGoals.find(function(x){ return x.id === editId; });
+      if (yg) { document.getElementById('g-title').value = yg.title; document.getElementById('g-pillar').value = yg.pillar || 'Kỹ năng'; }
+    } else {
+      var mg = db.monthGoals.find(function(x){ return x.id === editId; });
+      if (mg) { document.getElementById('g-title').value = mg.title; document.getElementById('g-parent').value = mg.yearId; }
+    }
+  } else {
+    document.getElementById('g-modal-title').innerText = 'Thêm Mục Tiêu';
+    document.getElementById('g-level-wrap').style.display = 'block';
+    document.getElementById('g-title').value = '';
+  }
+  toggleParent();
+  document.getElementById('goalModal').classList.add('open');
+}
+function toggleParent() {
+  var lv = document.getElementById('g-level').value;
+  document.getElementById('g-parent-wrap').style.display = lv === 'month' ? 'block' : 'none';
+  document.getElementById('g-pillar-wrap').style.display = lv === 'year' ? 'block' : 'none';
+}
+function saveGoal() {
+  var lv = document.getElementById('g-level').value, title = document.getElementById('g-title').value.trim(), eid = document.getElementById('g-edit-id').value;
+  if (!title) return showToast("Nhập tên mục tiêu!");
+  if (eid) {
+    var idNum = parseInt(eid);
+    if (lv === 'year') {
+      var yg = db.yearGoals.find(function(x){ return x.id === idNum; });
+      if (yg) { yg.title = title; yg.pillar = document.getElementById('g-pillar').value; }
+    } else {
+      var mg = db.monthGoals.find(function(x){ return x.id === idNum; });
+      if (mg) { mg.title = title; mg.yearId = parseInt(document.getElementById('g-parent').value) || null; }
+    }
+  } else {
+    if (lv === 'year') db.yearGoals.push({ id: Date.now(), pillar: document.getElementById('g-pillar').value, title: title });
+    else db.monthGoals.push({ id: Date.now(), yearId: parseInt(document.getElementById('g-parent').value) || null, title: title });
+  }
+  saveDB(); closeModals(); renderGoals(); showToast("Đã lưu mục tiêu!");
+}
+function delYG(id) { if (confirm("Xóa mục tiêu năm này?")) { db.yearGoals = db.yearGoals.filter(function(x){ return x.id !== id; }); db.monthGoals = db.monthGoals.filter(function(x){ return x.yearId !== id; }); saveDB(); renderGoals(); } }
+function delMG(id) { if (confirm("Xóa mục tiêu tháng này?")) { db.monthGoals = db.monthGoals.filter(function(x){ return x.id !== id; }); saveDB(); renderGoals(); } }
+
+function openHabitModal(editId) {
+  document.getElementById('h-mgoal').innerHTML = db.monthGoals.length
+    ? db.monthGoals.map(function(m){ return '<option value="'+m.id+'">'+esc(m.title)+'</option>'; }).join('')
+    : '<option value="">-- Chưa gắn mục tiêu --</option>';
+  document.getElementById('h-edit-id').value = editId || '';
+  if (editId) {
+    var h = db.habits.find(function(x){ return x.id === editId; });
+    if (h) {
+      document.getElementById('h-modal-title').innerText = 'Sửa Đầu Việc';
+      document.getElementById('h-name').value = h.name;
+      document.getElementById('h-slot').value = h.slot || 'any';
+      document.getElementById('h-mgoal').value = h.monthGoalId || '';
+      document.getElementById('h-target').value = h.targetDays || 24;
+    }
+  } else {
+    document.getElementById('h-modal-title').innerText = 'Thêm Đầu Việc Hàng Ngày';
+    document.getElementById('h-name').value = '';
+    document.getElementById('h-slot').value = 'evening';
+    document.getElementById('h-target').value = 24;
+  }
+  document.getElementById('habitModal').classList.add('open');
+}
+function saveHabit() {
+  var name = document.getElementById('h-name').value.trim(), eid = document.getElementById('h-edit-id').value;
+  if (!name) return showToast("Nhập tên đầu việc!");
+  var slot = document.getElementById('h-slot').value;
+  var mgRaw = document.getElementById('h-mgoal').value;
+  var mgId = mgRaw ? parseInt(mgRaw) : null;
+  var tgt = parseInt(document.getElementById('h-target').value) || 24;
+  if (eid) {
+    var h = db.habits.find(function(x){ return x.id === parseInt(eid); });
+    if (h) { h.name = name; h.slot = slot; h.monthGoalId = mgId; h.targetDays = tgt; }
+  } else {
+    db.habits.push({ id: Date.now(), monthGoalId: mgId, slot: slot, name: name, targetDays: tgt, logs: {} });
+  }
+  saveDB(); closeModals(); renderToday(); showToast("Đã lưu đầu việc!");
+}
+function delHabit(id) { if (confirm("Xóa đầu việc này?")) { db.habits = db.habits.filter(function(x){ return x.id !== id; }); saveDB(); renderToday(); } }
+function closeModals() { document.querySelectorAll('.modal').forEach(function(m){ m.classList.remove('open'); }); }
+function updateV5Y(v) { if (v.trim()) { db.vision5Y = v.trim(); saveDB(); showToast("Đã cập nhật tuyên ngôn 5 năm"); } }
+
+/* NOTI & BACKUP */
+async function setNoti() {
+  var t = document.getElementById('noti-time').value, msg = document.getElementById('noti-msg').value;
+  var parts = t.split(':'), hour = Number(parts[0]), minute = Number(parts[1]);
+  db.noti = { time: t, msg: msg, active: true }; saveDB();
+  try {
+    if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.LocalNotifications) {
+      var LN = window.Capacitor.Plugins.LocalNotifications;
+      var perm = await LN.requestPermissions();
+      if (perm.display !== 'granted') return showToast("Vui lòng cấp quyền thông báo!");
+      await LN.cancel({ notifications: [{ id: 2026 }] });
+      await LN.schedule({ notifications: [{ title: "Xây dựng kế hoạch", body: msg, id: 2026, schedule: { on: { hour: hour, minute: minute }, allowWhileIdle: true } }] });
+      document.getElementById('noti-stat').value = 'Đã hẹn ' + t;
+      showToast('Đã bật nhắc nhở lúc ' + t + ' hàng ngày!');
+    } else { document.getElementById('noti-stat').value = 'Đã lưu ' + t; showToast('Đã lưu giờ nhắc!'); }
+  } catch (e) { showToast("Lỗi: " + e.message); }
+}
+function exportJSON() {
+  var a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(db, null, 2)], { type: 'application/json' }));
+  a.download = 'xaydungkehoach_' + todayIso + '.json'; a.click();
+  showToast("Đã xuất file sao lưu!");
+}
+function importJSON(e) {
+  var f = e.target.files[0]; if (!f) return;
+  var r = new FileReader();
+  r.onload = function(ev) { try { db = JSON.parse(ev.target.result); saveDB(); applyTheme(db.theme || 'light'); renderToday(); showToast("Khôi phục thành công!"); } catch(err) { showToast("File không hợp lệ!"); } };
+  r.readAsText(f);
+}
+
+var resizeTimer = null;
+window.addEventListener('resize', function() {
+  clearTimeout(resizeTimer);
+  resizeTimer = setTimeout(function() {
+    if (document.getElementById('view-analytics').classList.contains('active')) renderAnalytics();
+  }, 150);
+});
+
+// Init
+applyTheme(db.theme || 'light');
+document.getElementById('inp-v5y').value = db.vision5Y;
+document.getElementById('led-month').value = mKeyOf(new Date());
+document.getElementById('noti-time').value = db.noti.time;
+document.getElementById('noti-msg').value = db.noti.msg;
+if (db.noti.active) document.getElementById('noti-stat').value = 'Đã hẹn ' + db.noti.time;
+renderToday();
+refreshIcons();
+</script>
 </body>
 </html>
