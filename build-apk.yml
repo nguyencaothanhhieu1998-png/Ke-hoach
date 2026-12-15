@@ -19,8 +19,11 @@ jobs:
           distribution: temurin
           java-version: 17
 
-      - name: Cài đặt thư viện
-        run: npm install && npm install -D @capacitor/assets
+      - name: Chuẩn bị thư mục web và thư viện
+        run: |
+          mkdir -p www
+          cp index.html www/index.html
+          npm install && npm install -D @capacitor/assets
 
       - name: Tạo dự án Android
         run: npx cap add android
